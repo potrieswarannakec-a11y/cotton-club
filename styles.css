@@ -416,6 +416,13 @@ code {
   color: var(--text);
 }
 
+.mobile-auth-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
 /* =========================================
    Hero Section
    ========================================= */

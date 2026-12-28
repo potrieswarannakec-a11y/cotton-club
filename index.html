@@ -83,12 +83,17 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobile-nav" class="mobile-nav" hidden>
       <a href="#how-it-works">How It Works</a>
-      <a href="#tiers">Commission Tiers</a>
+      <a href="#tiers">Plan Rules</a>
       <a href="#calculator">Calculator</a>
       <a href="#dashboard">Member Portal</a>
-      <button id="mobile-user-login-btn" class="btn btn-outline full-width" type="button">User Login</button>
-      <button id="mobile-admin-login-btn" class="btn btn-admin full-width" type="button">Admin Login</button>
-      <button id="mobile-join-btn" class="btn btn-primary full-width" type="button">Join Cotton Club</button>
+      <div id="mobile-guest-actions" class="mobile-auth-group">
+        <button id="mobile-user-login-btn" class="btn btn-outline full-width" type="button">Sign In</button>
+        <button id="mobile-join-btn" class="btn btn-primary full-width" type="button">Join Club</button>
+      </div>
+      <div id="mobile-session-actions" class="mobile-auth-group" hidden>
+        <button id="mobile-portal-btn" class="btn btn-primary full-width" type="button">My Portal</button>
+        <button id="mobile-logout-btn" class="btn btn-outline full-width" type="button">Logout</button>
+      </div>
     </div>
   </header>
 

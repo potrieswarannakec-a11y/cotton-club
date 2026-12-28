@@ -128,8 +128,8 @@ if (mobileMenuBtn && mobileNav) {
     mobileNav.hidden = !isHidden;
     mobileMenuBtn.setAttribute("aria-expanded", String(isHidden));
   });
-  mobileNav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
+  mobileNav.querySelectorAll("a, button").forEach((el) => {
+    el.addEventListener("click", () => {
       mobileNav.hidden = true;
       mobileMenuBtn.setAttribute("aria-expanded", "false");
     });
@@ -763,18 +763,25 @@ async function logout() {
 
 document.getElementById("logout-btn").addEventListener("click", logout);
 document.getElementById("admin-logout-btn").addEventListener("click", logout);
+const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+if (mobileLogoutBtn) mobileLogoutBtn.addEventListener("click", logout);
 
-document.getElementById("goto-portal-btn").addEventListener("click", () => {
+const goToPortal = () => {
   if (isAdminSession()) {
     document.getElementById("admin-panel").scrollIntoView({ behavior: "smooth" });
   } else {
     document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
   }
-});
+};
+document.getElementById("goto-portal-btn").addEventListener("click", goToPortal);
+const mobilePortalBtn = document.getElementById("mobile-portal-btn");
+if (mobilePortalBtn) mobilePortalBtn.addEventListener("click", goToPortal);
 
 function applyAuthUI() {
   const guestActions = document.getElementById("auth-guest-actions");
   const sessionActions = document.getElementById("auth-session-actions");
+  const mobileGuestActions = document.getElementById("mobile-guest-actions");
+  const mobileSessionActions = document.getElementById("mobile-session-actions");
   const rolePill = document.getElementById("session-role-pill");
   const gotoBtn = document.getElementById("goto-portal-btn");
   const adminSection = document.getElementById("admin-panel");
@@ -783,6 +790,8 @@ function applyAuthUI() {
   if (!state.user) {
     guestActions.hidden = false;
     sessionActions.hidden = true;
+    if (mobileGuestActions) mobileGuestActions.hidden = false;
+    if (mobileSessionActions) mobileSessionActions.hidden = true;
     adminSection.hidden = true;
     accessBanner.hidden = false;
     return;
@@ -790,17 +799,21 @@ function applyAuthUI() {
 
   guestActions.hidden = true;
   sessionActions.hidden = false;
+  if (mobileGuestActions) mobileGuestActions.hidden = true;
+  if (mobileSessionActions) mobileSessionActions.hidden = false;
   accessBanner.hidden = true;
 
   if (isAdminSession()) {
     rolePill.textContent = "Admin";
     rolePill.className = "role-pill admin";
     gotoBtn.textContent = "Admin Panel";
+    if (mobilePortalBtn) mobilePortalBtn.textContent = "Admin Panel";
     adminSection.hidden = false;
   } else {
     rolePill.textContent = "Member";
     rolePill.className = "role-pill";
     gotoBtn.textContent = "My Portal";
+    if (mobilePortalBtn) mobilePortalBtn.textContent = "My Portal";
     adminSection.hidden = true;
   }
 }
