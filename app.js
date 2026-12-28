@@ -150,9 +150,22 @@ async function loadGlobalSettings() {
     state.l2Bonus = Number(data.l2_bonus) || 200;
   }
   const heroLimit = document.getElementById("hero-limit-display");
+  const heroRate = document.getElementById("hero-rate-display");
   const heroRef = document.getElementById("hero-ref-display");
   if (heroLimit) heroLimit.textContent = formatINR(state.limit);
-  if (heroRef) heroRef.textContent = `${formatINR(state.refBonus)}+`;
+  if (heroRate) heroRate.textContent = `${state.defaultRate}%`;
+  if (heroRef) heroRef.textContent = formatINR(state.refBonus);
+
+  const cardLimit = document.getElementById("rule-card-limit");
+  const cardMode = document.getElementById("rule-card-mode");
+  const cardRate = document.getElementById("rule-card-rate");
+  const cardRef = document.getElementById("rule-card-ref");
+  const cardL2 = document.getElementById("rule-card-l2");
+  if (cardLimit) cardLimit.textContent = formatINR(state.limit);
+  if (cardMode) cardMode.textContent = state.mode === "excess" ? "Excess Above Limit" : "Full Volume";
+  if (cardRate) cardRate.textContent = `${state.defaultRate}%`;
+  if (cardRef) cardRef.textContent = `${formatINR(state.refBonus)} / person`;
+  if (cardL2) cardL2.textContent = `${formatINR(state.l2Bonus)} / person`;
 }
 
 async function refreshSessionAndData() {
@@ -230,23 +243,21 @@ const autoTierToggle = document.getElementById("auto-tier-toggle");
 function updateCalculator() {
   if (!calcVolume) return;
   const volume = Number(calcVolume.value) || 0;
-  const limit = Math.max(0, Number(calcLimit.value) || 0);
-  const mode = calcMode.value;
   const referrals = Number(calcReferrals.value) || 0;
   const l2Count = Number(calcL2Count.value) || 0;
-  const tier = getTierForVolume(volume);
 
-  if (autoTierToggle && autoTierToggle.checked) {
-    calcRate.value = tier.rate;
-    calcRefBonus.value = tier.refBonus;
-    calcL2Override.value = tier.l2Bonus;
-  } else {
-    calcRate.value = state.defaultRate;
-  }
+  // Strictly lock calculator rules to Admin's Supabase settings
+  const limit = Math.max(0, Number(state.limit) || 0);
+  const mode = state.mode || "total";
+  const rate = state.currentMember ? Number(state.currentMember.assigned_rate) || 0 : Number(state.defaultRate) || 0;
+  const refBonus = Number(state.refBonus) || 0;
+  const l2Bonus = Number(state.l2Bonus) || 0;
 
-  const rate = Number(calcRate.value) || 0;
-  const refBonus = Number(calcRefBonus.value) || 0;
-  const l2Bonus = Number(calcL2Override.value) || 0;
+  calcLimit.value = limit;
+  calcMode.value = mode;
+  calcRate.value = rate;
+  calcRefBonus.value = refBonus;
+  calcL2Override.value = l2Bonus;
 
   calcVolumeVal.textContent = formatINR(volume);
   calcReferralsVal.textContent = `${referrals} ${referrals === 1 ? "person" : "people"}`;
@@ -268,7 +279,7 @@ function updateCalculator() {
   const progText = document.getElementById("calc-progress-text");
   const progFill = document.getElementById("calc-progress-fill");
 
-  tierName.textContent = tier.name;
+  tierName.textContent = state.currentMember ? "Your Admin Rate" : "Admin Rules";
   if (limitCrossed) {
     badge.className = "status-badge unlocked";
     badge.textContent = "Limit Crossed! Commission Unlocked";
@@ -296,23 +307,18 @@ function updateCalculator() {
   document.getElementById("bd-l2-comm").textContent = formatINR(l2Comm);
 }
 
-[calcVolume, calcLimit, calcMode, calcRefBonus, calcReferrals, calcL2Count, calcL2Override, autoTierToggle].forEach(
-  (el) => {
-    if (el) el.addEventListener("input", updateCalculator);
-  }
-);
+[calcVolume, calcReferrals, calcL2Count].forEach((el) => {
+  if (el) el.addEventListener("input", updateCalculator);
+});
 
 const resetCalcBtn = document.getElementById("reset-calc-btn");
 if (resetCalcBtn) {
   resetCalcBtn.addEventListener("click", () => {
-    calcVolume.value = 30000;
-    calcLimit.value = state.limit;
-    calcMode.value = state.mode;
+    calcVolume.value = state.limit;
     calcReferrals.value = 0;
     calcL2Count.value = 0;
-    if (autoTierToggle) autoTierToggle.checked = true;
     updateCalculator();
-    showToast("Calculator reset.");
+    showToast("Calculator reset to official Admin rules.");
   });
 }
 

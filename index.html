@@ -115,17 +115,17 @@
           </div>
           <div class="hero-metrics">
             <div class="metric-item">
-              <strong id="hero-limit-display">₹10,000</strong>
-              <span>Starting Target Limit</span>
+              <strong id="hero-limit-display">Set by Admin</strong>
+              <span>Official Target Limit</span>
             </div>
             <div class="metric-divider"></div>
             <div class="metric-item">
-              <strong>5% – 15%</strong>
+              <strong id="hero-rate-display">Set by Admin</strong>
               <span>Limit-Cross Commission</span>
             </div>
             <div class="metric-divider"></div>
             <div class="metric-item">
-              <strong id="hero-ref-display">₹500+</strong>
+              <strong id="hero-ref-display">Set by Admin</strong>
               <span>Per Active Referral</span>
             </div>
           </div>
@@ -149,8 +149,8 @@
               <li>
                 <span class="flow-step">02</span>
                 <div>
-                  <strong>Cross the Volume Limit</strong>
-                  <p>Hit the threshold to unlock up to 15% sales commission.</p>
+                  <strong>Cross the Admin Limit</strong>
+                  <p>Reach the official threshold to unlock your Admin-assigned commission %.</p>
                 </div>
               </li>
               <li>
@@ -219,92 +219,62 @@
           <article class="step-card">
             <div class="step-number">2</div>
             <h3>Cross the Target Limit</h3>
-            <p>Accumulate personal or customer orders during the cycle. The moment your total crosses the threshold limit (starting at ₹10,000), your percentage commission unlocks automatically.</p>
-            <span class="step-tag">5% to 15% Commission</span>
+            <p>Accumulate verified cotton orders during the cycle. Once your total crosses the official limit set by Admin, your Admin-assigned commission percentage unlocks automatically.</p>
+            <span class="step-tag">Limit Fixed by Admin</span>
           </article>
           <article class="step-card">
             <div class="step-number">3</div>
             <h3>Refer &amp; Earn Per Person</h3>
-            <p>Invite others who love pure cotton. For every referred member who joins and activates their order, you earn a direct per-referral bonus plus optional Level 2 team override rewards.</p>
-            <span class="step-tag">₹500 – ₹1,500 / Referral</span>
+            <p>Invite others who love pure cotton. For every active referral verified by Admin, you earn the official per-referral bonus plus optional Level 2 team override rewards.</p>
+            <span class="step-tag">Bonus Fixed by Admin</span>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Commission Tiers -->
+    <!-- Official Admin-Configured Commission Rules -->
     <section id="tiers" class="section section-tinted">
       <div class="container">
         <div class="section-heading">
-          <span class="eyebrow">Threshold &amp; Reward Structure</span>
-          <h2>Cotton Club Commission Tiers</h2>
-          <p>As your monthly or cycle cotton volume crosses each limit, your commission percentage and per-referral payout step up automatically.</p>
+          <span class="eyebrow">Official Company Rules</span>
+          <h2>Active Commission Plan (Set by Admin)</h2>
+          <p>All target limits, limit-cross commission percentages, and active referral bonuses are fixed exclusively by the MothersTextiles Administrator and updated live from the database.</p>
         </div>
 
         <div class="tiers-grid">
-          <div class="tier-card">
-            <div class="tier-badge">Level 0</div>
-            <h3>Club Member</h3>
-            <div class="tier-limit">Below ₹10,000</div>
-            <p class="tier-desc">Starter stage for new members discovering pure cotton.</p>
-            <ul class="tier-features">
-              <li><span>Sales Commission</span><strong>0%</strong></li>
-              <li><span>Per Referral Bonus</span><strong>₹250</strong></li>
-              <li><span>Level 2 Team Override</span><strong>0%</strong></li>
-              <li><span>Member Cotton Discount</span><strong>10% off</strong></li>
-            </ul>
-          </div>
-
           <div class="tier-card featured">
-            <div class="tier-badge popular">Popular Start</div>
-            <h3>Cotton Advocate</h3>
-            <div class="tier-limit">Limit: ₹10,000+</div>
-            <p class="tier-desc">First active commission tier unlocked upon crossing the base limit.</p>
-            <ul class="tier-features">
-              <li><span>Sales Commission</span><strong>5%</strong></li>
-              <li><span>Per Referral Bonus</span><strong>₹500</strong></li>
-              <li><span>Level 2 Team Override</span><strong>2%</strong></li>
-              <li><span>Promo Kit Access</span><strong>Included</strong></li>
-            </ul>
+            <div class="tier-badge popular">Target Limit</div>
+            <h3>Official Threshold</h3>
+            <div class="tier-limit" id="rule-card-limit">₹10,000</div>
+            <p class="tier-desc">Minimum verified cotton sales volume required to unlock commission payouts.</p>
           </div>
 
           <div class="tier-card">
-            <div class="tier-badge">Level 2</div>
-            <h3>Loom Partner</h3>
-            <div class="tier-limit">Limit: ₹25,000+</div>
-            <p class="tier-desc">For active promoters building a steady repeat customer base.</p>
-            <ul class="tier-features">
-              <li><span>Sales Commission</span><strong>8%</strong></li>
-              <li><span>Per Referral Bonus</span><strong>₹750</strong></li>
-              <li><span>Level 2 Team Override</span><strong>3%</strong></li>
-              <li><span>Priority Dispatch</span><strong>Included</strong></li>
-            </ul>
+            <div class="tier-badge">Calc. Mode</div>
+            <h3>Commission Basis</h3>
+            <div class="tier-limit" id="rule-card-mode">Full Volume</div>
+            <p class="tier-desc">Applies once the member crosses the official Admin-set target limit.</p>
           </div>
 
           <div class="tier-card">
-            <div class="tier-badge">Level 3</div>
-            <h3>Weaver Leader</h3>
-            <div class="tier-limit">Limit: ₹50,000+</div>
-            <p class="tier-desc">Leadership tier with strong direct and referral team overrides.</p>
-            <ul class="tier-features">
-              <li><span>Sales Commission</span><strong>12%</strong></li>
-              <li><span>Per Referral Bonus</span><strong>₹1,000</strong></li>
-              <li><span>Level 2 Team Override</span><strong>4%</strong></li>
-              <li><span>Monthly Recognition</span><strong>Included</strong></li>
-            </ul>
+            <div class="tier-badge">Admin Assigned</div>
+            <h3>Default Limit-Cross %</h3>
+            <div class="tier-limit" id="rule-card-rate">0%</div>
+            <p class="tier-desc">Starting rate; Admin assigns individual % per member in the Admin Panel.</p>
           </div>
 
           <div class="tier-card">
-            <div class="tier-badge gold">Top Tier</div>
-            <h3>Heritage Ambassador</h3>
-            <div class="tier-limit">Limit: ₹1,00,000+</div>
-            <p class="tier-desc">Flagship MothersTextiles partner championing regional cotton adoption.</p>
-            <ul class="tier-features">
-              <li><span>Sales Commission</span><strong>15%</strong></li>
-              <li><span>Per Referral Bonus</span><strong>₹1,500</strong></li>
-              <li><span>Level 2 Team Override</span><strong>5%</strong></li>
-              <li><span>Annual Cotton Bonus</span><strong>Eligible</strong></li>
-            </ul>
+            <div class="tier-badge gold">Direct Referral</div>
+            <h3>Active Referral Bonus</h3>
+            <div class="tier-limit" id="rule-card-ref">₹500 / person</div>
+            <p class="tier-desc">Fixed reward per active Level 1 referral verified by MothersTextiles Admin.</p>
+          </div>
+
+          <div class="tier-card">
+            <div class="tier-badge">Team Override</div>
+            <h3>Level 2 Bonus</h3>
+            <div class="tier-limit" id="rule-card-l2">₹200 / person</div>
+            <p class="tier-desc">Fixed bonus for active Level 2 team members linked in your tree.</p>
           </div>
         </div>
       </div>
@@ -336,12 +306,12 @@
 
             <div class="control-row-2">
               <div class="control-group">
-                <label for="calc-limit">Minimum Limit to Unlock (₹)</label>
-                <input type="number" id="calc-limit" min="1000" max="200000" step="500" value="10000" class="input-field" />
+                <label for="calc-limit">Minimum Limit to Unlock (₹) — <em>Admin</em></label>
+                <input type="number" id="calc-limit" value="10000" class="input-field" readonly />
               </div>
               <div class="control-group">
-                <label for="calc-mode">Commission Calculation Mode</label>
-                <select id="calc-mode" class="input-field">
+                <label for="calc-mode">Commission Calculation Mode — <em>Admin</em></label>
+                <select id="calc-mode" class="input-field" disabled>
                   <option value="total">On Full Volume once Limit Crossed</option>
                   <option value="excess">Only on Amount Above Limit</option>
                 </select>
@@ -350,39 +320,36 @@
 
             <div class="control-row-2">
               <div class="control-group">
-                <label for="calc-rate">Sales Commission Rate (%) — <em>Assigned by Admin</em></label>
-                <input type="number" id="calc-rate" min="0" max="50" step="0.5" value="0" class="input-field" readonly />
+                <label for="calc-rate">Sales Commission Rate (%) — <em>Admin</em></label>
+                <input type="number" id="calc-rate" value="0" class="input-field" readonly />
               </div>
               <div class="control-group">
-                <label for="calc-ref-bonus">Bonus Per Active Referral (₹)</label>
-                <input type="number" id="calc-ref-bonus" min="0" max="10000" step="50" value="750" class="input-field" />
+                <label for="calc-ref-bonus">Bonus Per Active Referral (₹) — <em>Admin</em></label>
+                <input type="number" id="calc-ref-bonus" value="500" class="input-field" readonly />
               </div>
             </div>
 
             <div class="control-group">
               <div class="control-label">
                 <label for="calc-referrals">Direct Referrals (Level 1 People)</label>
-                <strong id="calc-referrals-val">6 people</strong>
+                <strong id="calc-referrals-val">0 people</strong>
               </div>
-              <input type="range" id="calc-referrals" min="0" max="50" step="1" value="6" />
+              <input type="range" id="calc-referrals" min="0" max="50" step="1" value="0" />
             </div>
 
             <div class="control-row-2">
               <div class="control-group">
                 <label for="calc-l2-count">Team / Level 2 Referrals</label>
-                <input type="number" id="calc-l2-count" min="0" max="200" step="1" value="4" class="input-field" />
+                <input type="number" id="calc-l2-count" min="0" max="200" step="1" value="0" class="input-field" />
               </div>
               <div class="control-group">
-                <label for="calc-l2-override">Level 2 Bonus per Person (₹)</label>
-                <input type="number" id="calc-l2-override" min="0" max="5000" step="50" value="250" class="input-field" />
+                <label for="calc-l2-override">Level 2 Bonus per Person (₹) — <em>Admin</em></label>
+                <input type="number" id="calc-l2-override" value="200" class="input-field" readonly />
               </div>
             </div>
 
             <div class="calc-note">
-              <label class="checkbox-label">
-                <input type="checkbox" id="auto-tier-toggle" checked />
-                <span>Auto-apply Cotton Club tier rate &amp; referral bonus based on volume</span>
-              </label>
+              <span class="muted" style="font-size:0.82rem;">All limits, commission percentages, and referral bonuses above are <strong>locked to the official values set by Admin</strong>.</span>
             </div>
           </div>
 
