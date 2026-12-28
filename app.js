@@ -725,7 +725,7 @@ userLoginForm.addEventListener("submit", (e) => {
   );
 
   if (!found || found.password !== pass) {
-    userLoginError.textContent = "Invalid Member ID/Email or password. Try member@motherstextiles.com / cotton123.";
+    userLoginError.textContent = "Invalid Member ID/Email or password. Please try again.";
     userLoginError.hidden = false;
     return;
   }
@@ -750,7 +750,7 @@ adminLoginForm.addEventListener("submit", (e) => {
   const pass = document.getElementById("admin-login-pass").value;
 
   if (email !== DEMO_ADMIN.email || pass !== DEMO_ADMIN.password) {
-    adminLoginError.textContent = "Invalid administrator credentials. Demo: admin@motherstextiles.com / admin123.";
+    adminLoginError.textContent = "Invalid administrator email or password. Please try again.";
     adminLoginError.hidden = false;
     return;
   }
