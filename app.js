@@ -601,7 +601,10 @@ document.getElementById("join-form").addEventListener("submit", async (e) => {
   const { data: authData, error: authErr } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { name } },
+    options: {
+      data: { name },
+      emailRedirectTo: "https://motherstextiles-cotton-club.vercel.app/",
+    },
   });
 
   if (authErr) {
