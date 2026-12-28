@@ -1,31 +1,27 @@
 /**
- * MothersTextiles — Cotton Club | Firebase Configuration
- *
- * Replace the placeholder values below with your Firebase Web App config from:
- * Firebase Console -> Project Settings -> General -> Your apps -> Web app (</>)
- *
- * Once configured, switch USE_FIREBASE to true to connect live Firebase Auth
- * and Cloud Firestore for real multi-user accounts and Admin-only sales storage.
+ * MothersTextiles — Cotton Club | Live Firebase Configuration
+ * Project: motherstextiles-cotton-club
  */
 
-export const USE_FIREBASE = false;
+export const USE_FIREBASE = true;
 
 export const ADMIN_EMAILS = [
   "admin@motherstextiles.com",
   "motherstextiles006@gmail.com",
+  "potrieswarannakec@gmail.com",
 ];
 
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyBGtAYJ4_8TWKlJVEFxL07XKQ96Hie9WmQ",
+  authDomain: "motherstextiles-cotton-club.firebaseapp.com",
+  projectId: "motherstextiles-cotton-club",
+  storageBucket: "motherstextiles-cotton-club.firebasestorage.app",
+  messagingSenderId: "111914625101",
+  appId: "1:111914625101:web:6ab702f81eac280aa65404",
 };
 
 export async function initFirebase() {
-  if (!USE_FIREBASE || firebaseConfig.apiKey.startsWith("YOUR_")) {
+  if (!USE_FIREBASE) {
     return { enabled: false, app: null, auth: null, db: null };
   }
 
