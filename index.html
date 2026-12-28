@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MothersTextiles — Cotton Club | Promote Pure Cotton</title>
+  <meta name="description" content="MothersTextiles Cotton Club: A community-driven cotton promotion and direct-selling referral commission plan. Cross the limit to earn sales commission and get rewarded per referral." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="loading-active">
+
+  <!-- Fullscreen Video Loading Splash Screen -->
+  <div id="splash-screen" class="splash-screen" aria-label="Loading MothersTextiles Cotton Club">
+    <div class="splash-card">
+      <div class="splash-video-wrap">
+        <video
+          id="splash-video"
+          class="splash-video"
+          src="assets/loading-animation.mp4"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+        ></video>
+      </div>
+      <div class="splash-brand">
+        <span class="splash-eyebrow">MOTHERS TEXTILES</span>
+        <h1 class="splash-title">Cotton Club</h1>
+        <p class="splash-subtitle">Promoting Pure, Natural &amp; Sustainable Cotton</p>
+      </div>
+      <div class="splash-progress-track" aria-hidden="true">
+        <div id="splash-progress-bar" class="splash-progress-bar"></div>
+      </div>
+      <div class="splash-actions">
+        <button id="skip-splash-btn" class="btn-ghost-light" type="button">Enter Site &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="MothersTextiles Cotton Club Home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="17" stroke="currentColor" stroke-width="1.5" />
+            <path d="M18 27V17M18 17C14 17 11.5 14.5 12.2 11.8C12.7 9.8 14.6 8.8 16.5 9.6C16.9 8.1 19.1 8.1 19.5 9.6C21.4 8.8 23.3 9.8 23.8 11.8C24.5 14.5 22 17 18 17Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="rgba(44, 74, 62, 0.08)"/>
+            <path d="M13 24C14.8 22.8 16.5 22.5 18 23.2C19.5 22.5 21.2 22.8 23 24" stroke="#C48B4D" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="logo-text">
+          <strong>MothersTextiles</strong>
+          <small>Cotton Club</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tiers">Commission Tiers</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#dashboard">Member Portal</a>
+        <a href="#collection">Cotton Collection</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="replay-intro-btn" class="btn btn-icon" type="button" title="Replay Loading Animation" aria-label="Replay loading animation">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Replay Intro</span>
+        </button>
+        <div id="auth-guest-actions" class="auth-action-group">
+          <button id="open-user-login-btn" class="btn btn-outline btn-sm" type="button">User Login</button>
+          <button id="open-admin-login-btn" class="btn btn-admin btn-sm" type="button">Admin Login</button>
+          <button id="open-join-btn" class="btn btn-primary btn-sm" type="button">Join Club</button>
+        </div>
+        <div id="auth-session-actions" class="auth-action-group" hidden>
+          <span id="session-role-pill" class="role-pill">Member</span>
+          <button id="goto-portal-btn" class="btn btn-primary btn-sm" type="button">My Portal</button>
+          <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+        </div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="mobile-nav" hidden>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#tiers">Commission Tiers</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#dashboard">Member Portal</a>
+      <a href="#collection">Cotton Collection</a>
+      <button id="mobile-replay-btn" class="btn btn-outline full-width" type="button">Replay Loading Animation</button>
+      <button id="mobile-user-login-btn" class="btn btn-outline full-width" type="button">User Login</button>
+      <button id="mobile-admin-login-btn" class="btn btn-admin full-width" type="button">Admin Login</button>
+      <button id="mobile-join-btn" class="btn btn-primary full-width" type="button">Join Cotton Club</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="pill-badge">
+            <span class="pill-dot"></span>
+            MothersTextiles Direct-Selling Mission
+          </span>
+          <h1>Promote Pure Cotton. <em>Earn When You Grow.</em></h1>
+          <p class="hero-lead">
+            Welcome to the <strong>Cotton Club</strong> by MothersTextiles. Our mission is simple: champion breathable,
+            eco-friendly pure cotton textiles. Cross your target purchase or sales limit to unlock percentage-based
+            commissions, and earn a dedicated bonus for every person you refer.
+          </p>
+          <div class="hero-cta">
+            <button id="hero-join-btn" class="btn btn-primary btn-lg" type="button">Become a Club Member</button>
+            <a href="#calculator" class="btn btn-outline btn-lg">Estimate Your Earnings</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong id="hero-limit-display">₹10,000</strong>
+              <span>Starting Target Limit</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong>5% – 15%</strong>
+              <span>Limit-Cross Commission</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-item">
+              <strong id="hero-ref-display">₹500+</strong>
+              <span>Per Active Referral</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-main">
+            <div class="hero-card-header">
+              <span class="chip chip-gold">Cotton Club Plan</span>
+              <span class="live-status"><span class="status-dot"></span> Live Model</span>
+            </div>
+            <h3>How Value Flows</h3>
+            <ul class="flow-list">
+              <li>
+                <span class="flow-step">01</span>
+                <div>
+                  <strong>Share &amp; Promote Pure Cotton</strong>
+                  <p>Real sarees, bedsheets, garments &amp; handloom linens.</p>
+                </div>
+              </li>
+              <li>
+                <span class="flow-step">02</span>
+                <div>
+                  <strong>Cross the Volume Limit</strong>
+                  <p>Hit the threshold to unlock up to 15% sales commission.</p>
+                </div>
+              </li>
+              <li>
+                <span class="flow-step">03</span>
+                <div>
+                  <strong>Refer &amp; Earn Per Person</strong>
+                  <p>Earn fixed per-referral bonuses plus team overrides.</p>
+                </div>
+              </li>
+            </ul>
+            <div class="hero-card-footer">
+              <div>
+                <small>Sample Member Payout</small>
+                <strong>₹11,000 / month</strong>
+              </div>
+              <a href="#dashboard" class="text-link">View Live Portal &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission Banner -->
+    <section class="mission-strip">
+      <div class="container mission-grid">
+        <div class="mission-item">
+          <span class="mission-icon" aria-hidden="true">🌿</span>
+          <div>
+            <strong>100% Pure Cotton Focus</strong>
+            <p>Replacing synthetic fabrics with breathable, skin-friendly cotton.</p>
+          </div>
+        </div>
+        <div class="mission-item">
+          <span class="mission-icon" aria-hidden="true">🤝</span>
+          <div>
+            <strong>Transparent Limit Rules</strong>
+            <p>Clear volume thresholds with automatic commission tier upgrades.</p>
+          </div>
+        </div>
+        <div class="mission-item">
+          <span class="mission-icon" aria-hidden="true">🧵</span>
+          <div>
+            <strong>Ethical Direct Selling</strong>
+            <p>Commissions are tied strictly to genuine MothersTextiles product orders.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Simple 3-Step Business Plan</span>
+          <h2>Built for Community Growth</h2>
+          <p>Whether you are a boutique owner, homemaker, or cotton enthusiast, MothersTextiles Cotton Club turns every genuine recommendation into measurable income.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-number">1</div>
+            <h3>Join &amp; Champion Cotton</h3>
+            <p>Register with MothersTextiles Cotton Club to receive your unique member ID and referral link. Promote our curated pure cotton sarees, linens, shirts, and home textiles.</p>
+            <span class="step-tag">Free / Starter Kit Option</span>
+          </article>
+          <article class="step-card">
+            <div class="step-number">2</div>
+            <h3>Cross the Target Limit</h3>
+            <p>Accumulate personal or customer orders during the cycle. The moment your total crosses the threshold limit (starting at ₹10,000), your percentage commission unlocks automatically.</p>
+            <span class="step-tag">5% to 15% Commission</span>
+          </article>
+          <article class="step-card">
+            <div class="step-number">3</div>
+            <h3>Refer &amp; Earn Per Person</h3>
+            <p>Invite others who love pure cotton. For every referred member who joins and activates their order, you earn a direct per-referral bonus plus optional Level 2 team override rewards.</p>
+            <span class="step-tag">₹500 – ₹1,500 / Referral</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commission Tiers -->
+    <section id="tiers" class="section section-tinted">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Threshold &amp; Reward Structure</span>
+          <h2>Cotton Club Commission Tiers</h2>
+          <p>As your monthly or cycle cotton volume crosses each limit, your commission percentage and per-referral payout step up automatically.</p>
+        </div>
+
+        <div class="tiers-grid">
+          <div class="tier-card">
+            <div class="tier-badge">Level 0</div>
+            <h3>Club Member</h3>
+            <div class="tier-limit">Below ₹10,000</div>
+            <p class="tier-desc">Starter stage for new members discovering pure cotton.</p>
+            <ul class="tier-features">
+              <li><span>Sales Commission</span><strong>0%</strong></li>
+              <li><span>Per Referral Bonus</span><strong>₹250</strong></li>
+              <li><span>Level 2 Team Override</span><strong>0%</strong></li>
+              <li><span>Member Cotton Discount</span><strong>10% off</strong></li>
+            </ul>
+          </div>
+
+          <div class="tier-card featured">
+            <div class="tier-badge popular">Popular Start</div>
+            <h3>Cotton Advocate</h3>
+            <div class="tier-limit">Limit: ₹10,000+</div>
+            <p class="tier-desc">First active commission tier unlocked upon crossing the base limit.</p>
+            <ul class="tier-features">
+              <li><span>Sales Commission</span><strong>5%</strong></li>
+              <li><span>Per Referral Bonus</span><strong>₹500</strong></li>
+              <li><span>Level 2 Team Override</span><strong>2%</strong></li>
+              <li><span>Promo Kit Access</span><strong>Included</strong></li>
+            </ul>
+          </div>
+
+          <div class="tier-card">
+            <div class="tier-badge">Level 2</div>
+            <h3>Loom Partner</h3>
+            <div class="tier-limit">Limit: ₹25,000+</div>
+            <p class="tier-desc">For active promoters building a steady repeat customer base.</p>
+            <ul class="tier-features">
+              <li><span>Sales Commission</span><strong>8%</strong></li>
+              <li><span>Per Referral Bonus</span><strong>₹750</strong></li>
+              <li><span>Level 2 Team Override</span><strong>3%</strong></li>
+              <li><span>Priority Dispatch</span><strong>Included</strong></li>
+            </ul>
+          </div>
+
+          <div class="tier-card">
+            <div class="tier-badge">Level 3</div>
+            <h3>Weaver Leader</h3>
+            <div class="tier-limit">Limit: ₹50,000+</div>
+            <p class="tier-desc">Leadership tier with strong direct and referral team overrides.</p>
+            <ul class="tier-features">
+              <li><span>Sales Commission</span><strong>12%</strong></li>
+              <li><span>Per Referral Bonus</span><strong>₹1,000</strong></li>
+              <li><span>Level 2 Team Override</span><strong>4%</strong></li>
+              <li><span>Monthly Recognition</span><strong>Included</strong></li>
+            </ul>
+          </div>
+
+          <div class="tier-card">
+            <div class="tier-badge gold">Top Tier</div>
+            <h3>Heritage Ambassador</h3>
+            <div class="tier-limit">Limit: ₹1,00,000+</div>
+            <p class="tier-desc">Flagship MothersTextiles partner championing regional cotton adoption.</p>
+            <ul class="tier-features">
+              <li><span>Sales Commission</span><strong>15%</strong></li>
+              <li><span>Per Referral Bonus</span><strong>₹1,500</strong></li>
+              <li><span>Level 2 Team Override</span><strong>5%</strong></li>
+              <li><span>Annual Cotton Bonus</span><strong>Eligible</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Commission Calculator -->
+    <section id="calculator" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Plan Simulator</span>
+          <h2>Interactive Commission Calculator</h2>
+          <p>Customize the target limit, commission percentage, and per-referral payout to test different MothersTextiles Cotton Club rules in real time.</p>
+        </div>
+
+        <div class="calc-layout">
+          <div class="calc-controls card">
+            <div class="calc-header-row">
+              <h3>Configure Your Scenario</h3>
+              <button id="reset-calc-btn" class="text-link small-link" type="button">Reset Defaults</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="calc-volume">Your Cotton Sales / Purchase Volume (₹)</label>
+                <strong id="calc-volume-val">₹30,000</strong>
+              </div>
+              <input type="range" id="calc-volume" min="0" max="150000" step="1000" value="30000" />
+            </div>
+
+            <div class="control-row-2">
+              <div class="control-group">
+                <label for="calc-limit">Minimum Limit to Unlock (₹)</label>
+                <input type="number" id="calc-limit" min="1000" max="200000" step="500" value="10000" class="input-field" />
+              </div>
+              <div class="control-group">
+                <label for="calc-mode">Commission Calculation Mode</label>
+                <select id="calc-mode" class="input-field">
+                  <option value="total">On Full Volume once Limit Crossed</option>
+                  <option value="excess">Only on Amount Above Limit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row-2">
+              <div class="control-group">
+                <label for="calc-rate">Sales Commission Rate (%)</label>
+                <input type="number" id="calc-rate" min="0" max="50" step="0.5" value="8" class="input-field" />
+              </div>
+              <div class="control-group">
+                <label for="calc-ref-bonus">Bonus Per Active Referral (₹)</label>
+                <input type="number" id="calc-ref-bonus" min="0" max="10000" step="50" value="750" class="input-field" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="calc-referrals">Direct Referrals (Level 1 People)</label>
+                <strong id="calc-referrals-val">6 people</strong>
+              </div>
+              <input type="range" id="calc-referrals" min="0" max="50" step="1" value="6" />
+            </div>
+
+            <div class="control-row-2">
+              <div class="control-group">
+                <label for="calc-l2-count">Team / Level 2 Referrals</label>
+                <input type="number" id="calc-l2-count" min="0" max="200" step="1" value="4" class="input-field" />
+              </div>
+              <div class="control-group">
+                <label for="calc-l2-override">Level 2 Bonus per Person (₹)</label>
+                <input type="number" id="calc-l2-override" min="0" max="5000" step="50" value="250" class="input-field" />
+              </div>
+            </div>
+
+            <div class="calc-note">
+              <label class="checkbox-label">
+                <input type="checkbox" id="auto-tier-toggle" checked />
+                <span>Auto-apply Cotton Club tier rate &amp; referral bonus based on volume</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="calc-results card">
+            <div class="status-banner" id="calc-status-banner">
+              <span class="status-badge unlocked" id="calc-status-badge">Limit Crossed! Commission Unlocked</span>
+              <span class="tier-pill" id="calc-tier-name">Loom Partner</span>
+            </div>
+
+            <div class="limit-progress">
+              <div class="progress-meta">
+                <span>Progress toward limit</span>
+                <strong id="calc-progress-text">300% of ₹10,000</strong>
+              </div>
+              <div class="progress-track">
+                <div id="calc-progress-fill" class="progress-fill" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="total-payout-box">
+              <span class="eyebrow-light">Estimated Total Commission</span>
+              <div class="total-amount" id="calc-total-earnings">₹7,900</div>
+              <p class="total-sub" id="calc-formula-summary">₹2,400 sales + ₹4,500 direct referrals + ₹1,000 team bonus</p>
+            </div>
+
+            <div class="breakdown-list">
+              <div class="breakdown-row">
+                <span>Eligible Commission Volume</span>
+                <strong id="bd-eligible-vol">₹30,000</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>Sales Commission (<span id="bd-rate">8%</span>)</span>
+                <strong id="bd-sales-comm">₹2,400</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>Direct Referral Commission (<span id="bd-ref-count">6</span> &times; <span id="bd-ref-rate">₹750</span>)</span>
+                <strong id="bd-ref-comm">₹4,500</strong>
+              </div>
+              <div class="breakdown-row">
+                <span>Level 2 Team Bonus (<span id="bd-l2-count">4</span> &times; <span id="bd-l2-rate">₹250</span>)</span>
+                <strong id="bd-l2-comm">₹1,000</strong>
+              </div>
+            </div>
+
+            <button id="apply-to-plan-btn" class="btn btn-primary full-width" type="button">
+              Apply These Rules to Live Portal &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Member Dashboard Preview -->
+    <section id="dashboard" class="section section-tinted">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Member Access</span>
+          <h2>Cotton Club Member Portal</h2>
+          <p>Sign in as a <strong>User / Member</strong> to track your cotton sales limit, monitor your referral tree, record orders, and share your referral link.</p>
+        </div>
+
+        <div id="member-access-banner" class="access-banner card" hidden>
+          <div>
+            <strong>Sign in as a Member</strong> to access your personal Cotton Club dashboard, or switch to the <strong>Admin Panel</strong> for management controls.
+          </div>
+          <div class="access-banner-actions">
+            <button id="banner-user-login-btn" class="btn btn-primary btn-sm" type="button">User Login</button>
+            <button id="banner-admin-login-btn" class="btn btn-admin btn-sm" type="button">Admin Login</button>
+          </div>
+        </div>
+
+        <div id="member-dashboard-shell" class="dashboard-shell card">
+          <div class="dashboard-topbar">
+            <div class="member-profile">
+              <div class="avatar" id="dash-avatar">MT</div>
+              <div>
+                <h3 id="dash-member-name">Demo Member</h3>
+                <span class="member-meta">
+                  ID: <strong id="dash-member-id">MT-CC-2026</strong> &bull;
+                  Tier: <strong id="dash-tier-badge">Loom Partner</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="dashboard-tabs" role="tablist">
+              <button class="tab-btn active" data-tab="overview" type="button" role="tab" aria-selected="true">Overview</button>
+              <button class="tab-btn" data-tab="network" type="button" role="tab" aria-selected="false">Referral Network</button>
+              <button class="tab-btn" data-tab="share" type="button" role="tab" aria-selected="false">Invite &amp; Share</button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Overview -->
+          <div id="tab-overview" class="tab-panel active">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Personal Cotton Volume</span>
+                <strong class="kpi-value" id="kpi-volume">₹28,500</strong>
+                <span class="kpi-foot" id="kpi-limit-note">Crossed ₹10,000 limit</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Active Direct Referrals</span>
+                <strong class="kpi-value" id="kpi-referrals">4</strong>
+                <span class="kpi-foot" id="kpi-ref-foot">Level 1 Cotton Club members</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Sales Commission Rate</span>
+                <strong class="kpi-value" id="kpi-rate">8%</strong>
+                <span class="kpi-foot" id="kpi-sales-amt">Assigned by Admin</span>
+              </div>
+              <div class="kpi-card highlight">
+                <span class="kpi-label">Total Accrued Commission</span>
+                <strong class="kpi-value" id="kpi-total">₹5,780</strong>
+                <span class="kpi-foot">Sales + Referral + Team bonuses</span>
+              </div>
+            </div>
+
+            <div class="action-bar admin-only-notice">
+              <div class="action-bar-text">
+                <strong>Verified Sales Only:</strong> Cotton sales data and order volumes can only be added by <strong>MothersTextiles Admin</strong>. Once verified, your limit status and commission update here automatically.
+              </div>
+              <div class="action-bar-buttons">
+                <span class="status-pill-sm ok">Admin-Verified Ledger</span>
+              </div>
+            </div>
+
+            <div class="ledger-wrap">
+              <h4>Recent Commission Activity</h4>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Activity</th>
+                      <th>Category</th>
+                      <th>Order / Base</th>
+                      <th class="text-right">Commission</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledger-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Referral Network -->
+          <div id="tab-network" class="tab-panel" hidden>
+            <div class="network-header">
+              <div>
+                <h4>Your Cotton Club Referral Tree</h4>
+                <p class="muted">Earn direct bonuses on Level 1 referrals and team override bonuses on Level 2 active members. Referrals and sales are verified by Admin.</p>
+              </div>
+              <span class="status-pill-sm ok">Read-Only Member View</span>
+            </div>
+            <div id="network-tree" class="network-tree"></div>
+          </div>
+
+          <!-- Tab 3: Share Referral Link -->
+          <div id="tab-share" class="tab-panel" hidden>
+            <div class="share-grid">
+              <div class="share-card">
+                <h4>Your Referral Code</h4>
+                <p class="muted">Share this code with friends and customers when they order from MothersTextiles or join Cotton Club.</p>
+                <div class="copy-box">
+                  <code id="share-code-text">MT-CC-2026</code>
+                  <button class="btn btn-primary btn-sm" data-copy-target="share-code-text" type="button">Copy Code</button>
+                </div>
+              </div>
+
+              <div class="share-card">
+                <h4>Direct Invite Link</h4>
+                <p class="muted">Send this link on WhatsApp, Instagram, or SMS to credit new cotton club signups to your account.</p>
+                <div class="copy-box">
+                  <code id="share-link-text">https://motherstextiles.com/cotton-club?ref=MT-CC-2026</code>
+                  <button class="btn btn-outline btn-sm" data-copy-target="share-link-text" type="button">Copy Link</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="promo-message-box">
+              <h4>Ready-to-Share Cotton Promotion Message</h4>
+              <textarea id="promo-msg" class="promo-textarea" rows="3" readonly>Switch to pure, breathable cotton with MothersTextiles! Join the Cotton Club to enjoy natural handloom textiles and earn commissions when you promote cotton. Use my referral code MT-CC-2026 to get started.</textarea>
+              <button class="btn btn-primary btn-sm" data-copy-target="promo-msg" type="button">Copy WhatsApp Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Control Panel (Shown exclusively when logged in as Admin) -->
+    <section id="admin-panel" class="section section-admin" hidden>
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow admin-eyebrow">Administrator Console</span>
+          <h2>MothersTextiles Admin Control Panel</h2>
+          <p>Manage Cotton Club commission rules, review member volume limits, approve payouts, and monitor total cotton promotion performance.</p>
+        </div>
+
+        <div class="admin-shell card">
+          <div class="admin-topbar">
+            <div class="member-profile">
+              <div class="avatar avatar-admin">AD</div>
+              <div>
+                <h3 id="admin-welcome-name">Cotton Club Administrator</h3>
+                <span class="member-meta">Role: <strong>Admin</strong> &bull; Full Plan &amp; Member Control</span>
+              </div>
+            </div>
+            <div class="admin-top-actions">
+              <button id="admin-add-member-btn" class="btn btn-outline btn-sm" type="button">+ Add Member</button>
+              <button id="admin-logout-btn" class="btn btn-admin btn-sm" type="button">Logout Admin</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Club Members</span>
+              <strong class="kpi-value" id="admin-kpi-members">0</strong>
+              <span class="kpi-foot" id="admin-kpi-active">0 crossed limit</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Cotton Sales Volume</span>
+              <strong class="kpi-value" id="admin-kpi-volume">₹0</strong>
+              <span class="kpi-foot">Combined member orders</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Active Limit Rule</span>
+              <strong class="kpi-value" id="admin-kpi-limit">₹10,000</strong>
+              <span class="kpi-foot" id="admin-kpi-rule-sub">8% comm. &bull; ₹750 / ref</span>
+            </div>
+            <div class="kpi-card highlight">
+              <span class="kpi-label">Total Commissions Payable</span>
+              <strong class="kpi-value" id="admin-kpi-payable">₹0</strong>
+              <span class="kpi-foot">Sales + Referral payouts</span>
+            </div>
+          </div>
+
+          <div class="admin-settings-box">
+            <h4>Record Verified Cotton Sale (Admin Only)</h4>
+            <p class="muted" style="margin-bottom:0.9rem;">Only Administrators can add sales data. Recording a sale immediately updates the selected member's cotton volume, limit status, and payable commission.</p>
+            <form id="admin-sale-form" class="admin-sale-grid">
+              <div class="form-group">
+                <label for="admin-sale-member">Select Member</label>
+                <select id="admin-sale-member" class="input-field" required></select>
+              </div>
+              <div class="form-group">
+                <label for="admin-sale-amount">Sale Amount (₹)</label>
+                <input type="number" id="admin-sale-amount" class="input-field" min="100" step="100" placeholder="e.g., 5000" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-sale-note">Product / Order Note</label>
+                <input type="text" id="admin-sale-note" class="input-field" placeholder="e.g., Handloom Cotton Sarees" required />
+              </div>
+              <div class="form-group admin-save-wrap">
+                <button type="submit" class="btn btn-admin full-width">+ Record Verified Sale</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-settings-box">
+            <h4>Global Commission Rules (Admin Only)</h4>
+            <form id="admin-rules-form" class="admin-rules-grid">
+              <div class="form-group">
+                <label for="admin-limit-input">Target Limit (₹)</label>
+                <input type="number" id="admin-limit-input" class="input-field" min="1000" step="500" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-mode-input">Calculation Mode</label>
+                <select id="admin-mode-input" class="input-field">
+                  <option value="total">Full Volume Once Crossed</option>
+                  <option value="excess">Only Excess Above Limit</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="admin-rate-input">Sales Commission (%)</label>
+                <input type="number" id="admin-rate-input" class="input-field" min="0" max="50" step="0.5" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-ref-input">Per Referral Bonus (₹)</label>
+                <input type="number" id="admin-ref-input" class="input-field" min="0" step="50" required />
+              </div>
+              <div class="form-group">
+                <label for="admin-l2-input">Level 2 Bonus (₹)</label>
+                <input type="number" id="admin-l2-input" class="input-field" min="0" step="50" required />
+              </div>
+              <div class="form-group admin-save-wrap">
+                <button type="submit" class="btn btn-primary full-width">Save Global Rules</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="ledger-wrap">
+            <h4>Member Directory, Assigned % &amp; Payout Approvals</h4>
+            <p class="muted" style="margin-bottom:0.8rem;">Commission percentages are assigned strictly by Admin. Enter a custom <strong>%</strong> per member and click <strong>Set %</strong> to assign immediately.</p>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Member ID</th>
+                    <th>Name &amp; City</th>
+                    <th>Cotton Volume</th>
+                    <th>Limit Status</th>
+                    <th>Assigned % (Admin)</th>
+                    <th>Referrals</th>
+                    <th>Payable</th>
+                    <th>Payout Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-members-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ledger-wrap" style="margin-top:1.75rem;">
+            <h4>Organization Referral Tree Structure (Admin View)</h4>
+            <p class="muted" style="margin-bottom:0.9rem;">Visual hierarchy showing Sponsor &rarr; Level 1 Direct Referrals &rarr; Level 2 Team Members with their Admin-assigned commission %.</p>
+            <div id="admin-org-tree" class="org-tree-wrap"></div>
+          </div>
+          <div class="ledger-wrap" style="margin-top:1.75rem;">
+            <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Member</th>
+                    <th>Product / Order Note</th>
+                    <th>Added By</th>
+                    <th class="text-right">Sale Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-sales-log-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cotton Collection Showcase -->
+    <section id="collection" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">The Heart of Our Mission</span>
+          <h2>Pure Cotton Products You Promote</h2>
+          <p>Every Cotton Club commission is backed by authentic, high-quality MothersTextiles cotton goods crafted for everyday comfort and sustainability.</p>
+        </div>
+
+        <div class="products-grid">
+          <article class="product-card">
+            <div class="product-visual tone-sage">
+              <span class="product-tag">Best Seller</span>
+              <span class="product-emoji" aria-hidden="true">🧶</span>
+            </div>
+            <div class="product-body">
+              <h3>Handloom Cotton Sarees</h3>
+              <p>Soft, breathable, naturally dyed weaves crafted for all-day comfort and timeless elegance.</p>
+              <div class="product-footer">
+                <strong>From ₹1,850</strong>
+                <button class="btn btn-outline btn-sm promote-product-btn" data-product="Handloom Cotton Sarees" type="button">Copy Promo</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-visual tone-sand">
+              <span class="product-tag">Organic</span>
+              <span class="product-emoji" aria-hidden="true">🛏️</span>
+            </div>
+            <div class="product-body">
+              <h3>Organic Cotton Bedsheets</h3>
+              <p>300-thread-count unbleached and printed pure cotton bedding for cool, healthy sleep.</p>
+              <div class="product-footer">
+                <strong>From ₹1,450</strong>
+                <button class="btn btn-outline btn-sm promote-product-btn" data-product="Organic Cotton Bedsheets" type="button">Copy Promo</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-visual tone-clay">
+              <span class="product-tag">Everyday Wear</span>
+              <span class="product-emoji" aria-hidden="true">👕</span>
+            </div>
+            <div class="product-body">
+              <h3>Combed Cotton Shirts &amp; Kurtas</h3>
+              <p>Zero-synthetic, sweat-absorbent daily garments tailored from long-staple Indian cotton.</p>
+              <div class="product-footer">
+                <strong>From ₹990</strong>
+                <button class="btn btn-outline btn-sm promote-product-btn" data-product="Combed Cotton Shirts & Kurtas" type="button">Copy Promo</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card">
+            <div class="product-visual tone-indigo">
+              <span class="product-tag">Home Essentials</span>
+              <span class="product-emoji" aria-hidden="true">🧺</span>
+            </div>
+            <div class="product-body">
+              <h3>Natural Cotton Towels &amp; Linens</h3>
+              <p>Plush, fast-drying bath towels, kitchen cloths, and table runners built to last for years.</p>
+              <div class="product-footer">
+                <strong>From ₹650</strong>
+                <button class="btn btn-outline btn-sm promote-product-btn" data-product="Natural Cotton Towels & Linens" type="button">Copy Promo</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compliance & FAQ -->
+    <section class="section section-tinted">
+      <div class="container faq-grid">
+        <div class="faq-intro">
+          <span class="eyebrow">Clarity &amp; Trust</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Designed to be fair, transparent, and rooted in genuine cotton textile promotion.</p>
+          <div class="compliance-box">
+            <strong>Ethical Direct-Selling Pledge</strong>
+            <p>MothersTextiles Cotton Club pays commissions solely on verified product sales and active cotton purchases — never for recruitment alone.</p>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>What happens when I cross the target limit?</summary>
+            <p>Once your cumulative order/sales volume crosses the configured limit (default ₹10,000), your percentage sales commission unlocks automatically. You can choose whether the rate applies to your full volume or only the excess amount above the limit.</p>
+          </details>
+          <details>
+            <summary>How does the per-referral commission work?</summary>
+            <p>Whenever a person joins MothersTextiles Cotton Club using your referral code and completes an active order, you receive a fixed per-referral bonus (e.g., ₹500 to ₹1,500 depending on your tier).</p>
+          </details>
+          <details>
+            <summary>Can I customize the limit amount and percentages later?</summary>
+            <p>Yes! Use the Interactive Commission Calculator above to test any threshold limit, commission percentage, or referral payout, and click "Apply These Rules to Live Portal" to preview your updated business model.</p>
+          </details>
+          <details>
+            <summary>How do I replay the Cotton Club loading animation?</summary>
+            <p>Click the <strong>Replay Intro</strong> button in the top navigation bar or footer anytime to view the MothersTextiles loading animation video again.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>MothersTextiles — Cotton Club</strong>
+        <p>Promoting pure, breathable, sustainable cotton through community-powered direct selling.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tiers">Tiers</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#dashboard">Portal</a>
+        <button id="footer-replay-btn" class="link-btn" type="button">Replay Intro</button>
+      </div>
+      <div class="footer-copy">
+        &copy; <span id="year">2026</span> MothersTextiles. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Separate Role Login Modal (User vs Admin) -->
+  <div id="login-modal" class="modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="login-modal-title">
+    <div class="modal-card">
+      <button id="close-login-modal" class="modal-close" type="button" aria-label="Close login modal">&times;</button>
+      <span class="eyebrow">MothersTextiles Cotton Club</span>
+      <h2 id="login-modal-title">Sign In to Your Portal</h2>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="auth-tab-user" class="auth-tab active" data-auth-role="user" type="button" role="tab" aria-selected="true">
+          User / Member Login
+        </button>
+        <button id="auth-tab-admin" class="auth-tab" data-auth-role="admin" type="button" role="tab" aria-selected="false">
+          Admin Login
+        </button>
+      </div>
+
+      <!-- User / Member Login Form -->
+      <form id="user-login-form" class="modal-form">
+        <div class="demo-cred-box">
+          <strong>Demo Member Account:</strong><br />
+          ID / Email: <code>member@motherstextiles.com</code> (or <code>MT-CC-2026</code>)<br />
+          Password: <code>cotton123</code>
+        </div>
+        <div class="form-group">
+          <label for="user-login-id">Member ID or Email</label>
+          <input type="text" id="user-login-id" class="input-field" placeholder="MT-CC-2026 or member@motherstextiles.com" required />
+        </div>
+        <div class="form-group">
+          <label for="user-login-pass">Password</label>
+          <input type="password" id="user-login-pass" class="input-field" placeholder="Enter your password" required />
+        </div>
+        <p id="user-login-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary full-width btn-lg">Sign In as Member</button>
+        <p class="modal-switch-text">
+          New to Cotton Club? <button id="switch-to-join-btn" class="text-link small-link" type="button">Create a member account</button>
+        </p>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="admin-login-form" class="modal-form" hidden>
+        <div class="demo-cred-box admin-cred">
+          <strong>Demo Admin Account:</strong><br />
+          Email: <code>admin@motherstextiles.com</code><br />
+          Password: <code>admin123</code>
+        </div>
+        <div class="form-group">
+          <label for="admin-login-email">Administrator Email</label>
+          <input type="email" id="admin-login-email" class="input-field" placeholder="admin@motherstextiles.com" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-login-pass">Admin Password</label>
+          <input type="password" id="admin-login-pass" class="input-field" placeholder="Enter admin password" required />
+        </div>
+        <p id="admin-login-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-admin full-width btn-lg">Sign In to Admin Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Cotton Club Modal -->
+  <div id="join-modal" class="modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="join-modal-title">
+    <div class="modal-card">
+      <button id="close-join-modal" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      <span class="eyebrow">MothersTextiles Cotton Club</span>
+      <h2 id="join-modal-title">Join the Cotton Movement</h2>
+      <p class="muted">Create your demo member profile to personalize the portal with your own referral code.</p>
+
+      <form id="join-form" class="modal-form">
+        <div class="form-group">
+          <label for="join-name">Full Name</label>
+          <input type="text" id="join-name" class="input-field" placeholder="e.g., Ananya Krishnan" required />
+        </div>
+        <div class="control-row-2">
+          <div class="form-group">
+            <label for="join-phone">WhatsApp / Phone</label>
+            <input type="tel" id="join-phone" class="input-field" placeholder="+91 98765 43210" required />
+          </div>
+          <div class="form-group">
+            <label for="join-city">City</label>
+            <input type="text" id="join-city" class="input-field" placeholder="e.g., Coimbatore" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="join-email">Email Address</label>
+          <input type="email" id="join-email" class="input-field" placeholder="e.g., ananya@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="join-password">Create Password</label>
+          <input type="password" id="join-password" class="input-field" placeholder="Choose a password" minlength="4" required />
+        </div>
+        <div class="form-group">
+          <label for="join-sponsor">Sponsor Referral Code (Optional)</label>
+          <input type="text" id="join-sponsor" class="input-field" placeholder="e.g., MT-CC-2026" />
+        </div>
+        <button type="submit" class="btn btn-primary full-width btn-lg">Activate My Cotton Club ID</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
