@@ -1,4 +1,12 @@
-/* MothersTextiles — Cotton Club Application Logic */
+/* MothersTextiles — Cotton Club Application Logic (Clean v2 — No Sample Data) */
+
+const STORAGE_KEY = "mt_cotton_club_state_v2";
+
+const ADMIN_ACCOUNT = {
+  email: "admin@motherstextiles.com",
+  password: "admin123",
+  name: "Cotton Club Administrator",
+};
 
 const TIERS = [
   { name: "Club Member", min: 0, rate: 0, refBonus: 250, l2Bonus: 0 },
@@ -8,7 +16,19 @@ const TIERS = [
   { name: "Heritage Ambassador", min: 100000, rate: 15, refBonus: 1500, l2Bonus: 600 },
 ];
 
-const formatINR = (num) => "₹" + Math.round(num).toLocaleString("en-IN");
+/* =========================================
+   Security & Formatting Utilities
+   ========================================= */
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const formatINR = (num) => "₹" + Math.round(Number(num) || 0).toLocaleString("en-IN");
 
 function getTierForVolume(volume) {
   let matched = TIERS[0];
@@ -18,128 +38,39 @@ function getTierForVolume(volume) {
   return matched;
 }
 
-/* =========================================
-   State (persisted lightly in localStorage)
-   ========================================= */
-const DEMO_ADMIN = {
-  email: "admin@motherstextiles.com",
-  password: "admin123",
-  name: "Cotton Club Administrator",
-};
+function isAdminSession() {
+  return Boolean(state.session && state.session.role === "admin");
+}
 
+/* =========================================
+   Clean State (Zero Fake Sample Records)
+   ========================================= */
 const DEFAULT_STATE = {
   session: null, // null | { role: 'user'|'admin', id: string, name: string }
-  memberName: "Demo Member",
-  memberId: "MT-CC-2026",
-  city: "Coimbatore",
   limit: 10000,
   mode: "total", // 'total' | 'excess'
-  volume: 28500,
-  customRate: 8,
-  customRefBonus: 750,
-  customL2Bonus: 250,
-  members: [
-    {
-      id: "MT-CC-2026",
-      name: "Demo Member",
-      email: "member@motherstextiles.com",
-      password: "cotton123",
-      city: "Coimbatore",
-      sponsorId: null,
-      volume: 28500,
-      assignedRate: 8,
-      referralsCount: 4,
-      l2Count: 2,
-      payoutStatus: "Pending",
-    },
-    {
-      id: "MT-KAV-104",
-      name: "Kavitha Nair",
-      email: "kavitha@example.com",
-      password: "cotton123",
-      city: "Madurai",
-      sponsorId: "MT-CC-2026",
-      volume: 12500,
-      assignedRate: 5,
-      referralsCount: 1,
-      l2Count: 0,
-      payoutStatus: "Pending",
-    },
-    {
-      id: "MT-RAM-208",
-      name: "Ramesh Kumar",
-      email: "ramesh@example.com",
-      password: "cotton123",
-      city: "Coimbatore",
-      sponsorId: "MT-CC-2026",
-      volume: 16200,
-      assignedRate: 6,
-      referralsCount: 1,
-      l2Count: 0,
-      payoutStatus: "Paid",
-    },
-    {
-      id: "MT-PRI-312",
-      name: "Priya Sundaram",
-      email: "priya@example.com",
-      password: "cotton123",
-      city: "Erode",
-      sponsorId: "MT-KAV-104",
-      volume: 7400,
-      assignedRate: 5,
-      referralsCount: 0,
-      l2Count: 0,
-      payoutStatus: "Pending",
-    },
-    {
-      id: "MT-SUR-419",
-      name: "Suresh Babu",
-      email: "suresh@example.com",
-      password: "cotton123",
-      city: "Salem",
-      sponsorId: "MT-RAM-208",
-      volume: 52000,
-      assignedRate: 12,
-      referralsCount: 0,
-      l2Count: 0,
-      payoutStatus: "Pending",
-    },
-  ],
-  referrals: [
-    { name: "Kavitha Nair", level: 1, volume: 12500, city: "Madurai", date: "Dec 18" },
-    { name: "Ramesh Kumar", level: 1, volume: 16200, city: "Coimbatore", date: "Dec 20" },
-    { name: "Priya Sundaram", level: 1, volume: 10800, city: "Erode", date: "Dec 22" },
-    { name: "Suresh Babu", level: 1, volume: 14000, city: "Salem", date: "Dec 26" },
-    { name: "Deepa Lakshmi", level: 2, volume: 11200, city: "Trichy", date: "Dec 24" },
-    { name: "Arjun Menon", level: 2, volume: 9500, city: "Palakkad", date: "Dec 27" },
-  ],
-  ledger: [
-    { memberId: "MT-CC-2026", date: "Dec 27", activity: "Level 2 Team Bonus — Arjun Menon", category: "Team Bonus", base: "Active L2", amount: 250, cls: "cat-team" },
-    { memberId: "MT-CC-2026", date: "Dec 26", activity: "Referral Bonus — Suresh Babu", category: "Referral", base: "₹14,000 order", amount: 750, cls: "cat-ref" },
-    { memberId: "MT-CC-2026", date: "Dec 25", activity: "Handloom Cotton Sarees Bulk Order", category: "Sales Comm.", base: "₹12,500", amount: 1000, cls: "cat-sale" },
-    { memberId: "MT-CC-2026", date: "Dec 22", activity: "Referral Bonus — Priya Sundaram", category: "Referral", base: "₹10,800 order", amount: 750, cls: "cat-ref" },
-    { memberId: "MT-CC-2026", date: "Dec 19", activity: "Organic Cotton Bedsheets Set", category: "Sales Comm.", base: "₹16,000", amount: 1280, cls: "cat-sale" },
-  ],
-  salesLog: [
-    { date: "Dec 26", memberId: "MT-SUR-419", memberName: "Suresh Babu", note: "Wholesale Combed Cotton Shirts", amount: 22000, addedBy: "Admin" },
-    { date: "Dec 25", memberId: "MT-CC-2026", memberName: "Demo Member", note: "Handloom Cotton Sarees Bulk Order", amount: 12500, addedBy: "Admin" },
-    { date: "Dec 22", memberId: "MT-RAM-208", memberName: "Ramesh Kumar", note: "Pure Cotton Towels & Linens", amount: 16200, addedBy: "Admin" },
-    { date: "Dec 19", memberId: "MT-CC-2026", memberName: "Demo Member", note: "Organic Cotton Bedsheets Set", amount: 16000, addedBy: "Admin" },
-  ],
+  defaultRate: 0, // Assigned strictly by Admin
+  refBonus: 500,
+  l2Bonus: 200,
+  selectedTreeRootId: "",
+  members: [],
+  salesLog: [],
+  ledger: [],
 };
 
 let state = loadState();
 
 function loadState() {
   try {
-    const saved = localStorage.getItem("mt_cotton_club_state");
+    const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
-        members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : structuredClone(DEFAULT_STATE.members),
-        salesLog: Array.isArray(parsed.salesLog) ? parsed.salesLog : structuredClone(DEFAULT_STATE.salesLog),
+        members: Array.isArray(parsed.members) ? parsed.members : [],
+        salesLog: Array.isArray(parsed.salesLog) ? parsed.salesLog : [],
+        ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
       };
     }
   } catch {
@@ -150,7 +81,7 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem("mt_cotton_club_state", JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // ignore storage errors
   }
@@ -172,32 +103,10 @@ function dismissSplash() {
   splashDismissed = true;
   clearTimeout(splashFallbackTimer);
   if (splashProgress) splashProgress.style.width = "100%";
-  splashScreen.classList.add("fade-out");
+  if (splashScreen) splashScreen.classList.add("fade-out");
   document.body.classList.remove("loading-active");
   if (splashVideo) {
     setTimeout(() => splashVideo.pause(), 550);
-  }
-}
-
-function playSplash() {
-  splashDismissed = false;
-  document.body.classList.add("loading-active");
-  splashScreen.classList.remove("fade-out");
-  if (splashProgress) splashProgress.style.width = "0%";
-
-  clearTimeout(splashFallbackTimer);
-  // Fallback in case autoplay is restricted or video duration is unusual
-  splashFallbackTimer = setTimeout(dismissSplash, 9000);
-
-  if (splashVideo) {
-    splashVideo.currentTime = 0;
-    const playPromise = splashVideo.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        // Autoplay blocked: animate bar briefly and still let user click Enter Site
-        if (splashProgress) splashProgress.style.width = "40%";
-      });
-    }
   }
 }
 
@@ -210,21 +119,12 @@ if (splashVideo) {
   });
   splashVideo.addEventListener("ended", dismissSplash);
   splashVideo.addEventListener("error", () => {
-    // Graceful fallback if video fails to load
-    splashFallbackTimer = setTimeout(dismissSplash, 1500);
+    splashFallbackTimer = setTimeout(dismissSplash, 1200);
   });
 }
 
 if (skipSplashBtn) skipSplashBtn.addEventListener("click", dismissSplash);
-
-// Replay intro buttons
-["replay-intro-btn", "mobile-replay-btn", "footer-replay-btn"].forEach((id) => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener("click", playSplash);
-});
-
-// Start initial splash fallback timer
-splashFallbackTimer = setTimeout(dismissSplash, 9000);
+splashFallbackTimer = setTimeout(dismissSplash, 8000);
 
 /* =========================================
    Toast Utility
@@ -239,7 +139,7 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toastEl.hidden = true;
-  }, 3000);
+  }, 3200);
 }
 
 /* =========================================
@@ -262,7 +162,7 @@ if (mobileMenuBtn && mobileNav) {
 }
 
 /* =========================================
-   Interactive Commission Calculator
+   Interactive Commission Calculator (Read-Only %)
    ========================================= */
 const calcVolume = document.getElementById("calc-volume");
 const calcVolumeVal = document.getElementById("calc-volume-val");
@@ -277,18 +177,20 @@ const calcL2Override = document.getElementById("calc-l2-override");
 const autoTierToggle = document.getElementById("auto-tier-toggle");
 
 function updateCalculator() {
+  if (!calcVolume) return;
   const volume = Number(calcVolume.value) || 0;
   const limit = Math.max(0, Number(calcLimit.value) || 0);
   const mode = calcMode.value;
   const referrals = Number(calcReferrals.value) || 0;
   const l2Count = Number(calcL2Count.value) || 0;
-
   const tier = getTierForVolume(volume);
 
-  if (autoTierToggle.checked) {
+  if (autoTierToggle && autoTierToggle.checked) {
     calcRate.value = tier.rate;
     calcRefBonus.value = tier.refBonus;
     calcL2Override.value = tier.l2Bonus;
+  } else {
+    calcRate.value = state.defaultRate;
   }
 
   const rate = Number(calcRate.value) || 0;
@@ -310,14 +212,12 @@ function updateCalculator() {
   const l2Comm = l2Count * l2Bonus;
   const total = salesComm + refComm + l2Comm;
 
-  // Update status banner & progress
   const badge = document.getElementById("calc-status-badge");
   const tierName = document.getElementById("calc-tier-name");
   const progText = document.getElementById("calc-progress-text");
   const progFill = document.getElementById("calc-progress-fill");
 
   tierName.textContent = tier.name;
-
   if (limitCrossed) {
     badge.className = "status-badge unlocked";
     badge.textContent = "Limit Crossed! Commission Unlocked";
@@ -331,7 +231,6 @@ function updateCalculator() {
   progFill.style.width = `${pct}%`;
   progText.textContent = `${rawPct}% of ${formatINR(limit)}`;
 
-  // Breakdown
   document.getElementById("calc-total-earnings").textContent = formatINR(total);
   document.getElementById("calc-formula-summary").textContent =
     `${formatINR(salesComm)} sales + ${formatINR(refComm)} direct referrals + ${formatINR(l2Comm)} team bonus`;
@@ -346,215 +245,230 @@ function updateCalculator() {
   document.getElementById("bd-l2-comm").textContent = formatINR(l2Comm);
 }
 
-[
-  calcVolume,
-  calcLimit,
-  calcMode,
-  calcRate,
-  calcRefBonus,
-  calcReferrals,
-  calcL2Count,
-  calcL2Override,
-  autoTierToggle,
-].forEach((el) => {
-  if (!el) return;
-  el.addEventListener("input", (e) => {
-    if (e.target === calcRate || e.target === calcRefBonus || e.target === calcL2Override) {
-      autoTierToggle.checked = false;
-    }
+[calcVolume, calcLimit, calcMode, calcRefBonus, calcReferrals, calcL2Count, calcL2Override, autoTierToggle].forEach(
+  (el) => {
+    if (el) el.addEventListener("input", updateCalculator);
+  }
+);
+
+const resetCalcBtn = document.getElementById("reset-calc-btn");
+if (resetCalcBtn) {
+  resetCalcBtn.addEventListener("click", () => {
+    calcVolume.value = 30000;
+    calcLimit.value = state.limit;
+    calcMode.value = state.mode;
+    calcReferrals.value = 0;
+    calcL2Count.value = 0;
+    if (autoTierToggle) autoTierToggle.checked = true;
     updateCalculator();
+    showToast("Calculator reset.");
   });
-});
-
-document.getElementById("reset-calc-btn").addEventListener("click", () => {
-  calcVolume.value = 30000;
-  calcLimit.value = 10000;
-  calcMode.value = "total";
-  calcReferrals.value = 6;
-  calcL2Count.value = 4;
-  autoTierToggle.checked = true;
-  updateCalculator();
-  showToast("Calculator reset to default Cotton Club rules.");
-});
-
-document.getElementById("apply-to-plan-btn").addEventListener("click", () => {
-  state.limit = Math.max(0, Number(calcLimit.value) || 10000);
-  state.mode = calcMode.value;
-  state.customRate = Number(calcRate.value) || 0;
-  state.customRefBonus = Number(calcRefBonus.value) || 0;
-  state.customL2Bonus = Number(calcL2Override.value) || 0;
-  saveState();
-  renderDashboard();
-  document.getElementById("hero-limit-display").textContent = formatINR(state.limit);
-  document.getElementById("hero-ref-display").textContent = `${formatINR(state.customRefBonus)}+`;
-  document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
-  showToast("Updated Member Portal with your custom commission rules!");
-});
+}
 
 /* =========================================
-   Member Dashboard Rendering & Simulation
+   Tree Hierarchy Helpers & Cycle Check
    ========================================= */
 function getMemberRate(member) {
   if (member && typeof member.assignedRate === "number") return member.assignedRate;
-  return state.customRate;
+  return state.defaultRate;
 }
 
-function buildHierarchyTreeHTML(rootMember) {
-  if (!rootMember) {
-    return `<p class="muted" style="text-align:center;">No referral tree data available yet.</p>`;
+function getDirectChildren(parentId) {
+  return state.members.filter((m) => m.sponsorId === parentId);
+}
+
+function getL2Children(parentId) {
+  const l1Ids = new Set(getDirectChildren(parentId).map((m) => m.id));
+  return state.members.filter((m) => m.sponsorId && l1Ids.has(m.sponsorId));
+}
+
+function wouldCreateCycle(memberId, newSponsorId) {
+  if (!newSponsorId) return false;
+  if (memberId === newSponsorId) return true;
+  let current = state.members.find((m) => m.id === newSponsorId);
+  const visited = new Set([memberId]);
+  while (current) {
+    if (visited.has(current.id)) return true;
+    visited.add(current.id);
+    current = current.sponsorId ? state.members.find((m) => m.id === current.sponsorId) : null;
+  }
+  return false;
+}
+
+function buildHierarchyTreeHTML(rootMember, depth = 0, seen = new Set()) {
+  if (!rootMember || depth > 5 || seen.has(rootMember.id)) {
+    return `<p class="muted" style="text-align:center;">No members connected yet. Add members or link sponsors to build the connection tree.</p>`;
   }
 
-  const l1Members = state.members.filter((m) => m.sponsorId === rootMember.id);
+  seen.add(rootMember.id);
+  const children = getDirectChildren(rootMember.id).filter((c) => !seen.has(c.id));
 
-  const l1Html = l1Members.length
+  const renderNode = (node, levelClass, roleLabel) => `
+    <div class="tree-node ${levelClass}">
+      <span class="tree-role">${roleLabel}</span>
+      <div class="tree-name">${escapeHTML(node.name)}</div>
+      <div class="tree-sub">${escapeHTML(node.id)} &bull; ${escapeHTML(node.city)}</div>
+      <div class="tree-stats">${formatINR(node.volume)} &bull; ${getMemberRate(node)}% (Admin)</div>
+    </div>`;
+
+  const childrenHtml = children.length
     ? `<div class="tree-stem"></div>
-       <div class="tree-children ${l1Members.length === 1 ? "single" : ""}">
-         ${l1Members
-           .map((l1) => {
-             const l2Members = state.members.filter((m) => m.sponsorId === l1.id);
-             const l2Html = l2Members.length
+       <div class="tree-children ${children.length === 1 ? "single" : ""}">
+         ${children
+           .map((child) => {
+             const grandChildren = getDirectChildren(child.id).filter((g) => !seen.has(g.id));
+             const subHtml = grandChildren.length
                ? `<div class="tree-stem"></div>
-                  <div class="tree-children ${l2Members.length === 1 ? "single" : ""}">
-                    ${l2Members
-                      .map(
-                        (l2) => `
-                        <div class="tree-branch">
-                          <div class="tree-node l2">
-                            <span class="tree-role">Level 2</span>
-                            <div class="tree-name">${l2.name}</div>
-                            <div class="tree-sub">${l2.id} &bull; ${l2.city}</div>
-                            <div class="tree-stats">${formatINR(l2.volume)} &bull; ${getMemberRate(l2)}%</div>
-                          </div>
-                        </div>`
-                      )
+                  <div class="tree-children ${grandChildren.length === 1 ? "single" : ""}">
+                    ${grandChildren
+                      .map((gc) => `<div class="tree-branch">${renderNode(gc, "l2", "Level 2")}</div>`)
                       .join("")}
                   </div>`
                : "";
-
-             return `
-               <div class="tree-branch">
-                 <div class="tree-node l1">
-                   <span class="tree-role">Level 1</span>
-                   <div class="tree-name">${l1.name}</div>
-                   <div class="tree-sub">${l1.id} &bull; ${l1.city}</div>
-                   <div class="tree-stats">${formatINR(l1.volume)} &bull; ${getMemberRate(l1)}%</div>
-                 </div>
-                 ${l2Html}
-               </div>`;
+             return `<div class="tree-branch">${renderNode(child, "l1", "Level 1")}${subHtml}</div>`;
            })
            .join("")}
        </div>`
-    : `<p class="muted" style="margin-top:0.85rem;font-size:0.82rem;">No direct referrals linked under this member yet.</p>`;
+    : `<p class="muted" style="margin-top:0.85rem;font-size:0.82rem;">No direct connections linked under this member yet.</p>`;
 
-  return `
-    <div class="tree-chart">
-      <div class="tree-node root">
-        <span class="tree-role">Sponsor Root</span>
-        <div class="tree-name">${rootMember.name}</div>
-        <div class="tree-sub">${rootMember.id} &bull; ${rootMember.city}</div>
-        <div class="tree-stats">${formatINR(rootMember.volume)} &bull; ${getMemberRate(rootMember)}% (Admin Assigned)</div>
-      </div>
-      ${l1Html}
-    </div>`;
+  return `<div class="tree-chart">${renderNode(rootMember, "root", "Sponsor Root")}${childrenHtml}</div>`;
 }
 
-function renderDashboard() {
-  const activeMember = state.members.find((m) => m.id === state.memberId) || state.members[0];
-  const memberVol = activeMember ? activeMember.volume : state.volume;
-  const tier = getTierForVolume(memberVol);
-  const limitCrossed = memberVol >= state.limit;
-  const activeRate = getMemberRate(activeMember);
-  const activeRefBonus = state.customRefBonus ?? tier.refBonus;
-  const activeL2Bonus = state.customL2Bonus ?? tier.l2Bonus;
+function calcMemberCommission(member) {
+  if (!member) return 0;
+  const crossed = member.volume >= state.limit;
+  const eligible = crossed
+    ? state.mode === "excess"
+      ? Math.max(0, member.volume - state.limit)
+      : member.volume
+    : 0;
+  const salesComm = (eligible * getMemberRate(member)) / 100;
+  const l1Count = getDirectChildren(member.id).length;
+  const l2Count = getL2Children(member.id).length;
+  return salesComm + l1Count * state.refBonus + l2Count * state.l2Bonus;
+}
 
+/* =========================================
+   Member Dashboard Rendering (No Fake Data)
+   ========================================= */
+function renderDashboard() {
+  const activeMember =
+    state.session?.role === "user"
+      ? state.members.find((m) => m.id === state.session.id)
+      : null;
+
+  if (!activeMember) {
+    document.getElementById("dash-avatar").textContent = "MT";
+    document.getElementById("dash-member-name").textContent = "Member Portal";
+    document.getElementById("dash-member-id").textContent = "Sign in to view";
+    document.getElementById("dash-tier-badge").textContent = "Guest";
+    document.getElementById("kpi-volume").textContent = "₹0";
+    document.getElementById("kpi-limit-note").textContent = "Sign in to view your verified volume";
+    document.getElementById("kpi-referrals").textContent = "0";
+    document.getElementById("kpi-ref-foot").textContent = "0 Level 2 team members";
+    document.getElementById("kpi-rate").textContent = "0%";
+    document.getElementById("kpi-sales-amt").textContent = "Assigned by Admin";
+    document.getElementById("kpi-total").textContent = "₹0";
+    document.getElementById("share-code-text").textContent = "SIGN-IN-REQUIRED";
+    document.getElementById("share-link-text").textContent = "Sign in to get your invite link";
+    document.getElementById("promo-msg").value = "Sign in or join MothersTextiles Cotton Club to get your personal referral code.";
+    document.getElementById("ledger-tbody").innerHTML =
+      `<tr><td colspan="5" class="muted" style="text-align:center;">Please sign in as a Member to view your verified sales ledger.</td></tr>`;
+    document.getElementById("network-tree").innerHTML =
+      `<p class="muted" style="text-align:center;">Sign in as a Member to view your referral tree.</p>`;
+    return;
+  }
+
+  const tier = getTierForVolume(activeMember.volume);
+  const limitCrossed = activeMember.volume >= state.limit;
+  const activeRate = getMemberRate(activeMember);
+  const l1Members = getDirectChildren(activeMember.id);
+  const l2Members = getL2Children(activeMember.id);
   const eligibleVol = limitCrossed
     ? state.mode === "excess"
-      ? Math.max(0, memberVol - state.limit)
-      : memberVol
+      ? Math.max(0, activeMember.volume - state.limit)
+      : activeMember.volume
     : 0;
-
-  const l1Members = activeMember ? state.members.filter((m) => m.sponsorId === activeMember.id) : [];
-  const l2Members = activeMember
-    ? state.members.filter((m) => l1Members.some((l1) => l1.id === m.sponsorId))
-    : [];
-
   const salesComm = (eligibleVol * activeRate) / 100;
-  const refComm = l1Members.length * activeRefBonus;
-  const teamComm = l2Members.length * activeL2Bonus;
-  const totalComm = salesComm + refComm + teamComm;
+  const totalComm = calcMemberCommission(activeMember);
 
-  // Profile
-  const initials = (activeMember ? activeMember.name : state.memberName)
+  const initials = activeMember.name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join("");
+
   document.getElementById("dash-avatar").textContent = initials || "MT";
-  document.getElementById("dash-member-name").textContent = activeMember ? activeMember.name : state.memberName;
-  document.getElementById("dash-member-id").textContent = activeMember ? activeMember.id : state.memberId;
+  document.getElementById("dash-member-name").textContent = activeMember.name;
+  document.getElementById("dash-member-id").textContent = activeMember.id;
   document.getElementById("dash-tier-badge").textContent = tier.name;
 
-  // KPIs
-  document.getElementById("kpi-volume").textContent = formatINR(memberVol);
+  document.getElementById("kpi-volume").textContent = formatINR(activeMember.volume);
   document.getElementById("kpi-limit-note").textContent = limitCrossed
     ? `Crossed ${formatINR(state.limit)} limit`
-    : `${formatINR(state.limit - memberVol)} to unlock limit`;
+    : `${formatINR(state.limit - activeMember.volume)} to unlock limit`;
   document.getElementById("kpi-referrals").textContent = l1Members.length;
   document.getElementById("kpi-ref-foot").textContent = `${l2Members.length} Level 2 team members`;
   document.getElementById("kpi-rate").textContent = `${activeRate}%`;
   document.getElementById("kpi-sales-amt").textContent = `${formatINR(salesComm)} (Assigned by Admin)`;
   document.getElementById("kpi-total").textContent = formatINR(totalComm);
 
-  // Share codes
-  const memberIdStr = activeMember ? activeMember.id : state.memberId;
-  document.getElementById("share-code-text").textContent = memberIdStr;
-  document.getElementById("share-link-text").textContent =
-    `https://motherstextiles.com/cotton-club?ref=${memberIdStr}`;
+  const baseUrl = window.location.origin + window.location.pathname;
+  document.getElementById("share-code-text").textContent = activeMember.id;
+  document.getElementById("share-link-text").textContent = `${baseUrl}?ref=${encodeURIComponent(activeMember.id)}`;
   document.getElementById("promo-msg").value =
-    `Switch to pure, breathable cotton with MothersTextiles! Join the Cotton Club to enjoy natural handloom textiles and earn commissions when you promote cotton. Use my referral code ${memberIdStr} to get started.`;
+    `Switch to pure, breathable cotton with MothersTextiles! Join the Cotton Club using my referral code ${activeMember.id}.`;
 
-  // Ledger table (filtered to active member's verified records)
   const tbody = document.getElementById("ledger-tbody");
-  const memberLedger = state.ledger.filter((r) => !r.memberId || r.memberId === memberIdStr);
+  const memberLedger = state.ledger.filter((r) => r.memberId === activeMember.id);
   tbody.innerHTML = memberLedger.length
     ? memberLedger
-        .slice(0, 8)
+        .slice(0, 20)
         .map(
           (row) => `
           <tr>
-            <td>${row.date}</td>
-            <td>${row.activity}</td>
-            <td><span class="cat-badge ${row.cls}">${row.category}</span></td>
-            <td>${row.base}</td>
+            <td>${escapeHTML(row.date)}</td>
+            <td>${escapeHTML(row.activity)}</td>
+            <td><span class="cat-badge ${escapeHTML(row.cls)}">${escapeHTML(row.category)}</span></td>
+            <td>${escapeHTML(row.base)}</td>
             <td class="text-right"><strong>+${formatINR(row.amount)}</strong></td>
           </tr>`
         )
         .join("")
     : `<tr><td colspan="5" class="muted" style="text-align:center;">No verified sales recorded yet. Only MothersTextiles Admin can add sales data.</td></tr>`;
 
-  // Hierarchical Referral Tree inside Member Portal
-  const tree = document.getElementById("network-tree");
-  tree.innerHTML = buildHierarchyTreeHTML(activeMember);
+  document.getElementById("network-tree").innerHTML = buildHierarchyTreeHTML(activeMember);
 }
 
-// Sales data & referrals can ONLY be recorded by Admin.
-const SAMPLE_NAMES = ["Meena Devi", "Karthik Raja", "Sangeetha P.", "Vijay Anand", "Nithya S.", "Bala Murugan"];
-const SAMPLE_CITIES = ["Coimbatore", "Tiruppur", "Erode", "Madurai", "Chennai", "Salem"];
-
 /* =========================================
-   Dashboard Tabs
+   Dashboard Tabs (Member & Admin)
    ========================================= */
-document.querySelectorAll(".tab-btn").forEach((btn) => {
+document.querySelectorAll(".tab-btn:not(.admin-tab-btn)").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
-    document.querySelectorAll(".tab-btn").forEach((b) => {
+    document.querySelectorAll(".tab-btn:not(.admin-tab-btn)").forEach((b) => {
       b.classList.toggle("active", b === btn);
       b.setAttribute("aria-selected", String(b === btn));
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       panel.hidden = panel.id !== `tab-${target}`;
       panel.classList.toggle("active", panel.id === `tab-${target}`);
+    });
+  });
+});
+
+document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (!isAdminSession()) return;
+    const target = btn.dataset.adminTab;
+    document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-selected", String(b === btn));
+    });
+    document.querySelectorAll(".admin-tab-panel").forEach((panel) => {
+      panel.hidden = panel.id !== `admin-tab-${target}`;
+      panel.classList.toggle("active", panel.id === `admin-tab-${target}`);
     });
   });
 });
@@ -579,18 +493,19 @@ document.querySelectorAll("[data-copy-target]").forEach((btn) => {
 document.querySelectorAll(".promote-product-btn").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const product = btn.dataset.product;
-    const msg = `Check out pure ${product} from MothersTextiles! Promote natural cotton and earn with Cotton Club. Join using my code: ${state.memberId}`;
+    const code = state.session?.role === "user" ? state.session.id : "MothersTextiles";
+    const msg = `Check out pure ${product} from MothersTextiles! Join Cotton Club using code: ${code}`;
     try {
       await navigator.clipboard.writeText(msg);
       showToast(`Copied promo text for ${product}!`);
     } catch {
-      showToast(`Promo ready: Use code ${state.memberId}`);
+      showToast(`Promo ready for ${product}.`);
     }
   });
 });
 
 /* =========================================
-   Join Modal
+   Join Modal (New Member Sign Up)
    ========================================= */
 const joinModal = document.getElementById("join-modal");
 const openJoinModal = () => {
@@ -611,46 +526,54 @@ joinModal.addEventListener("click", (e) => {
   if (e.target === joinModal) closeJoinModal();
 });
 
+function generateUniqueMemberId(name) {
+  const shortTag = name.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "COT";
+  let newId = "";
+  do {
+    newId = `MT-${shortTag}-${Math.floor(100 + Math.random() * 900)}`;
+  } while (state.members.some((m) => m.id === newId));
+  return newId;
+}
+
 document.getElementById("join-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("join-name").value.trim();
   const city = document.getElementById("join-city").value.trim();
-  const email = document.getElementById("join-email").value.trim();
+  const email = document.getElementById("join-email").value.trim().toLowerCase();
   const password = document.getElementById("join-password").value;
-  if (!name) return;
-
-  document.getElementById("join-form").reset();
-  const shortTag = name.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "COT";
-  const randNum = Math.floor(100 + Math.random() * 900);
-  const newId = `MT-${shortTag}-${randNum}`;
-
   const sponsorCode = document.getElementById("join-sponsor").value.trim().toUpperCase();
-  const validSponsor = state.members.find((m) => m.id.toUpperCase() === sponsorCode);
+  if (!name || !email || password.length < 4) return;
 
+  if (state.members.some((m) => m.email.toLowerCase() === email)) {
+    showToast("An account with this email already exists. Please sign in.");
+    return;
+  }
+
+  const validSponsor = sponsorCode
+    ? state.members.find((m) => m.id.toUpperCase() === sponsorCode)
+    : null;
+
+  const newId = generateUniqueMemberId(name);
   state.members.unshift({
     id: newId,
     name,
-    email: email || `${newId.toLowerCase()}@example.com`,
-    password: password || "cotton123",
-    city: city || "Coimbatore",
-    sponsorId: validSponsor ? validSponsor.id : state.members[0]?.id || null,
+    email,
+    password,
+    city: city || "Unknown",
+    sponsorId: validSponsor ? validSponsor.id : null,
     volume: 0,
-    assignedRate: state.customRate,
-    referralsCount: 0,
-    l2Count: 0,
+    assignedRate: state.defaultRate, // Strictly set by Admin (0% default)
     payoutStatus: "Pending",
   });
 
-  state.memberName = name;
-  state.city = city || "Coimbatore";
-  state.memberId = newId;
   state.session = { role: "user", id: newId, name };
   saveState();
+  e.target.reset();
   applyAuthUI();
   renderDashboard();
   renderAdminPanel();
   closeJoinModal();
-  showToast(`Welcome to Cotton Club, ${name}! Logged in as Member (${newId}).`);
+  showToast(`Welcome to Cotton Club, ${name}! Your ID is ${newId}.`);
   document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
 });
 
@@ -714,7 +637,6 @@ document.getElementById("switch-to-join-btn").addEventListener("click", () => {
   openJoinModal();
 });
 
-// Member Login Submit
 userLoginForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const identifier = document.getElementById("user-login-id").value.trim().toLowerCase();
@@ -731,11 +653,8 @@ userLoginForm.addEventListener("submit", (e) => {
   }
 
   state.session = { role: "user", id: found.id, name: found.name };
-  state.memberName = found.name;
-  state.memberId = found.id;
-  state.city = found.city;
-  state.volume = found.volume;
   saveState();
+  e.target.reset();
   applyAuthUI();
   renderDashboard();
   closeLoginModal();
@@ -743,20 +662,20 @@ userLoginForm.addEventListener("submit", (e) => {
   document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
 });
 
-// Admin Login Submit
 adminLoginForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const email = document.getElementById("admin-login-email").value.trim().toLowerCase();
   const pass = document.getElementById("admin-login-pass").value;
 
-  if (email !== DEMO_ADMIN.email || pass !== DEMO_ADMIN.password) {
+  if (email !== ADMIN_ACCOUNT.email || pass !== ADMIN_ACCOUNT.password) {
     adminLoginError.textContent = "Invalid administrator email or password. Please try again.";
     adminLoginError.hidden = false;
     return;
   }
 
-  state.session = { role: "admin", id: "ADMIN", name: DEMO_ADMIN.name };
+  state.session = { role: "admin", id: "ADMIN", name: ADMIN_ACCOUNT.name };
   saveState();
+  e.target.reset();
   applyAuthUI();
   renderAdminPanel();
   closeLoginModal();
@@ -768,6 +687,7 @@ function logout() {
   state.session = null;
   saveState();
   applyAuthUI();
+  renderDashboard();
   showToast("You have been logged out.");
 }
 
@@ -775,7 +695,7 @@ document.getElementById("logout-btn").addEventListener("click", logout);
 document.getElementById("admin-logout-btn").addEventListener("click", logout);
 
 document.getElementById("goto-portal-btn").addEventListener("click", () => {
-  if (state.session?.role === "admin") {
+  if (isAdminSession()) {
     document.getElementById("admin-panel").scrollIntoView({ behavior: "smooth" });
   } else {
     document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
@@ -802,7 +722,7 @@ function applyAuthUI() {
   sessionActions.hidden = false;
   accessBanner.hidden = true;
 
-  if (state.session.role === "admin") {
+  if (isAdminSession()) {
     rolePill.textContent = "Admin";
     rolePill.className = "role-pill admin";
     gotoBtn.textContent = "Admin Panel";
@@ -816,29 +736,28 @@ function applyAuthUI() {
 }
 
 /* =========================================
-   Admin Panel Rendering & Management Actions
+   Admin Panel (Verified Sales, % Assignment & Tree Mapping)
    ========================================= */
-function calcMemberCommission(member) {
-  const crossed = member.volume >= state.limit;
-  const eligible = crossed
-    ? state.mode === "excess"
-      ? Math.max(0, member.volume - state.limit)
-      : member.volume
-    : 0;
-  const rate = getMemberRate(member);
-  const salesComm = (eligible * rate) / 100;
-  const l1Count = state.members.filter((m) => m.sponsorId === member.id).length;
-  const l2Count = state.members.filter((m) =>
-    state.members.some((l1) => l1.sponsorId === member.id && m.sponsorId === l1.id)
-  ).length;
-  const refComm = l1Count * state.customRefBonus;
-  const l2Comm = l2Count * state.customL2Bonus;
-  return salesComm + refComm + l2Comm;
+function fillMemberSelect(selectEl, placeholderLabel, includeNone = false) {
+  if (!selectEl) return;
+  const prev = selectEl.value;
+  const options = [];
+  if (includeNone) {
+    options.push(`<option value="">${escapeHTML(placeholderLabel)}</option>`);
+  } else if (state.members.length === 0) {
+    options.push(`<option value="">No members yet</option>`);
+  }
+  state.members.forEach((m) => {
+    options.push(`<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)} (${escapeHTML(m.id)})</option>`);
+  });
+  selectEl.innerHTML = options.join("");
+  if (prev && (prev === "" || state.members.some((m) => m.id === prev))) {
+    selectEl.value = prev;
+  }
 }
 
 function renderAdminPanel() {
-  const tbody = document.getElementById("admin-members-tbody");
-  if (!tbody) return;
+  if (!isAdminSession()) return;
 
   const totalMembers = state.members.length;
   const crossedCount = state.members.filter((m) => m.volume >= state.limit).length;
@@ -850,102 +769,110 @@ function renderAdminPanel() {
   document.getElementById("admin-kpi-volume").textContent = formatINR(totalVolume);
   document.getElementById("admin-kpi-limit").textContent = formatINR(state.limit);
   document.getElementById("admin-kpi-rule-sub").textContent =
-    `${state.customRate}% comm. • ${formatINR(state.customRefBonus)} / ref`;
+    `Default ${state.defaultRate}% • ${formatINR(state.refBonus)} / ref`;
   document.getElementById("admin-kpi-payable").textContent = formatINR(totalPayable);
 
-  // Sync rule inputs
   document.getElementById("admin-limit-input").value = state.limit;
   document.getElementById("admin-mode-input").value = state.mode;
-  document.getElementById("admin-rate-input").value = state.customRate;
-  document.getElementById("admin-ref-input").value = state.customRefBonus;
-  document.getElementById("admin-l2-input").value = state.customL2Bonus;
+  document.getElementById("admin-rate-input").value = state.defaultRate;
+  document.getElementById("admin-ref-input").value = state.refBonus;
+  document.getElementById("admin-l2-input").value = state.l2Bonus;
 
-  // Populate Admin Sale Member selector
-  const saleMemberSelect = document.getElementById("admin-sale-member");
-  if (saleMemberSelect) {
-    const prevVal = saleMemberSelect.value;
-    saleMemberSelect.innerHTML = state.members
-      .map((m) => `<option value="${m.id}">${m.name} (${m.id})</option>`)
-      .join("");
-    if (prevVal && state.members.some((m) => m.id === prevVal)) {
-      saleMemberSelect.value = prevVal;
-    }
+  fillMemberSelect(document.getElementById("admin-sale-member"), "Select member", false);
+  fillMemberSelect(document.getElementById("admin-new-sponsor"), "None (Top-Level Root)", true);
+  fillMemberSelect(document.getElementById("map-child-select"), "Select member", false);
+  fillMemberSelect(document.getElementById("map-sponsor-select"), "None (Make Top-Level Root)", true);
+  fillMemberSelect(document.getElementById("map-root-select"), "Auto (Top-Level Root)", true);
+
+  // Member Directory Table
+  const tbody = document.getElementById("admin-members-tbody");
+  tbody.innerHTML = state.members.length
+    ? state.members
+        .map((m) => {
+          const crossed = m.volume >= state.limit;
+          const payable = calcMemberCommission(m);
+          const isPaid = m.payoutStatus === "Paid";
+          const l1Count = getDirectChildren(m.id).length;
+          const l2Count = getL2Children(m.id).length;
+          return `
+            <tr>
+              <td><code>${escapeHTML(m.id)}</code></td>
+              <td><strong>${escapeHTML(m.name)}</strong><br /><small class="muted">${escapeHTML(m.city)}</small></td>
+              <td><strong>${formatINR(m.volume)}</strong></td>
+              <td><span class="status-pill-sm ${crossed ? "ok" : "pending"}">${crossed ? "Limit Crossed" : "Below Limit"}</span></td>
+              <td>
+                <div class="admin-pct-wrap">
+                  <input type="number" class="admin-pct-input" data-rate-input="${escapeHTML(m.id)}" value="${getMemberRate(m)}" min="0" max="50" step="0.5" aria-label="Commission percent for ${escapeHTML(m.name)}" />
+                  <button class="btn btn-outline btn-xs" data-admin-action="set-rate" data-id="${escapeHTML(m.id)}" type="button">Set %</button>
+                </div>
+              </td>
+              <td>${l1Count} L1 / ${l2Count} L2</td>
+              <td><strong>${formatINR(payable)}</strong></td>
+              <td><span class="status-pill-sm ${isPaid ? "paid" : "pending"}">${escapeHTML(m.payoutStatus)}</span></td>
+              <td class="text-right">
+                <div class="table-actions">
+                  <button class="btn btn-primary btn-xs" data-admin-action="toggle-pay" data-id="${escapeHTML(m.id)}" type="button">${isPaid ? "Reopen" : "Approve"}</button>
+                  <button class="btn btn-danger-outline btn-xs" data-admin-action="remove" data-id="${escapeHTML(m.id)}" type="button">Remove</button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("")
+    : `<tr><td colspan="9" class="muted" style="text-align:center;">No members yet. Use the form above to add real members or let them register via Join Club.</td></tr>`;
+
+  // Connection Map Tree View
+  const adminOrgTree = document.getElementById("admin-org-tree");
+  const rootSelect = document.getElementById("map-root-select");
+  if (rootSelect && state.selectedTreeRootId) rootSelect.value = state.selectedTreeRootId;
+
+  if (state.members.length === 0) {
+    adminOrgTree.innerHTML = `<p class="muted" style="text-align:center;">No members in the connection map yet. Add members to start mapping your referral tree.</p>`;
+  } else {
+    const selectedRoot = state.selectedTreeRootId
+      ? state.members.find((m) => m.id === state.selectedTreeRootId)
+      : state.members.find((m) => !m.sponsorId) || state.members[0];
+    adminOrgTree.innerHTML = buildHierarchyTreeHTML(selectedRoot);
   }
 
   // Verified Sales Audit Log
   const salesLogBody = document.getElementById("admin-sales-log-tbody");
-  if (salesLogBody) {
-    salesLogBody.innerHTML = state.salesLog.length
-      ? state.salesLog
-          .slice(0, 12)
-          .map(
-            (entry) => `
-            <tr>
-              <td>${entry.date}</td>
-              <td><strong>${entry.memberName}</strong><br /><small class="muted">${entry.memberId}</small></td>
-              <td>${entry.note}</td>
-              <td><span class="status-pill-sm ok">${entry.addedBy}</span></td>
-              <td class="text-right"><strong>${formatINR(entry.amount)}</strong></td>
-            </tr>`
-          )
-          .join("")
-      : `<tr><td colspan="5" class="muted" style="text-align:center;">No verified sales recorded yet.</td></tr>`;
-  }
-
-  // Render Admin Organization Referral Tree
-  const adminOrgTree = document.getElementById("admin-org-tree");
-  if (adminOrgTree) {
-    const rootMember = state.members.find((m) => !m.sponsorId) || state.members[0];
-    adminOrgTree.innerHTML = buildHierarchyTreeHTML(rootMember);
-  }
-
-  tbody.innerHTML = state.members
-    .map((m) => {
-      const crossed = m.volume >= state.limit;
-      const payable = calcMemberCommission(m);
-      const isPaid = m.payoutStatus === "Paid";
-      const memberRate = getMemberRate(m);
-      const l1Count = state.members.filter((x) => x.sponsorId === m.id).length;
-      const l2Count = state.members.filter((x) =>
-        state.members.some((l1) => l1.sponsorId === m.id && x.sponsorId === l1.id)
-      ).length;
-      return `
-        <tr>
-          <td><code>${m.id}</code></td>
-          <td><strong>${m.name}</strong><br /><small class="muted">${m.city}</small></td>
-          <td><strong>${formatINR(m.volume)}</strong></td>
-          <td><span class="status-pill-sm ${crossed ? "ok" : "pending"}">${crossed ? "Limit Crossed" : "Below Limit"}</span></td>
-          <td>
-            <div class="admin-pct-wrap">
-              <input type="number" class="admin-pct-input" data-rate-input="${m.id}" value="${memberRate}" min="0" max="50" step="0.5" aria-label="Commission percent for ${m.name}" />
-              <button class="btn btn-outline btn-xs" data-admin-action="set-rate" data-id="${m.id}" type="button">Set %</button>
-            </div>
-          </td>
-          <td>${l1Count} L1 / ${l2Count} L2</td>
-          <td><strong>${formatINR(payable)}</strong></td>
-          <td><span class="status-pill-sm ${isPaid ? "paid" : "pending"}">${m.payoutStatus}</span></td>
-          <td class="text-right">
-            <div class="table-actions">
-              <button class="btn btn-outline btn-xs" data-admin-action="add-sale" data-id="${m.id}" type="button">+₹5k</button>
-              <button class="btn btn-primary btn-xs" data-admin-action="toggle-pay" data-id="${m.id}" type="button">${isPaid ? "Reopen" : "Approve"}</button>
-              <button class="btn btn-danger-outline btn-xs" data-admin-action="remove" data-id="${m.id}" type="button">Remove</button>
-            </div>
-          </td>
-        </tr>`;
-    })
-    .join("");
+  salesLogBody.innerHTML = state.salesLog.length
+    ? state.salesLog
+        .slice(0, 30)
+        .map(
+          (entry) => `
+          <tr>
+            <td>${escapeHTML(entry.date)}</td>
+            <td><strong>${escapeHTML(entry.memberName)}</strong><br /><small class="muted">${escapeHTML(entry.memberId)}</small></td>
+            <td>${escapeHTML(entry.note)}</td>
+            <td><span class="status-pill-sm ok">${escapeHTML(entry.addedBy)}</span></td>
+            <td class="text-right"><strong>${formatINR(entry.amount)}</strong></td>
+          </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="5" class="muted" style="text-align:center;">No verified sales recorded yet.</td></tr>`;
 }
 
-function recordAdminSale(memberId, amount, note) {
+// Record Verified Sale (Admin Only)
+document.getElementById("admin-sale-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isAdminSession()) {
+    showToast("Only Administrators can add sales data.");
+    return;
+  }
+  const memberId = document.getElementById("admin-sale-member").value;
+  const amount = Math.max(0, Number(document.getElementById("admin-sale-amount").value) || 0);
+  const note = document.getElementById("admin-sale-note").value.trim() || "Verified Cotton Order";
   const member = state.members.find((m) => m.id === memberId);
-  if (!member || amount <= 0) return;
+  if (!member || amount <= 0) {
+    showToast("Please select a valid member and sale amount.");
+    return;
+  }
 
   const todayLabel = new Date().toLocaleDateString("en-IN", { month: "short", day: "numeric" });
   member.volume += amount;
-  if (member.id === state.memberId) state.volume = member.volume;
-
   const crossed = member.volume >= state.limit;
-  const comm = crossed ? (amount * state.customRate) / 100 : 0;
+  const comm = crossed ? (amount * getMemberRate(member)) / 100 : 0;
 
   state.salesLog.unshift({
     date: todayLabel,
@@ -967,44 +894,105 @@ function recordAdminSale(memberId, amount, note) {
   });
 
   saveState();
+  e.target.reset();
   renderDashboard();
   renderAdminPanel();
-  showToast(`Admin recorded ${formatINR(amount)} sale for ${member.name}.`);
-}
-
-document.getElementById("admin-sale-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (state.session?.role !== "admin") {
-    showToast("Only Administrators can add sales data.");
-    return;
-  }
-  const memberId = document.getElementById("admin-sale-member").value;
-  const amount = Math.max(0, Number(document.getElementById("admin-sale-amount").value) || 0);
-  const note = document.getElementById("admin-sale-note").value.trim() || "Verified Cotton Order";
-  recordAdminSale(memberId, amount, note);
-  e.target.reset();
+  showToast(`Recorded ${formatINR(amount)} verified sale for ${member.name}.`);
 });
 
+// Global Rules (Admin Only)
 document.getElementById("admin-rules-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (state.session?.role !== "admin") {
+  if (!isAdminSession()) {
     showToast("Only Administrators can edit commission rules.");
     return;
   }
   state.limit = Math.max(0, Number(document.getElementById("admin-limit-input").value) || 10000);
   state.mode = document.getElementById("admin-mode-input").value;
-  state.customRate = Math.max(0, Number(document.getElementById("admin-rate-input").value) || 0);
-  state.customRefBonus = Math.max(0, Number(document.getElementById("admin-ref-input").value) || 0);
-  state.customL2Bonus = Math.max(0, Number(document.getElementById("admin-l2-input").value) || 0);
+  state.defaultRate = Math.max(0, Math.min(50, Number(document.getElementById("admin-rate-input").value) || 0));
+  state.refBonus = Math.max(0, Number(document.getElementById("admin-ref-input").value) || 0);
+  state.l2Bonus = Math.max(0, Number(document.getElementById("admin-l2-input").value) || 0);
   saveState();
   document.getElementById("hero-limit-display").textContent = formatINR(state.limit);
-  document.getElementById("hero-ref-display").textContent = `${formatINR(state.customRefBonus)}+`;
+  document.getElementById("hero-ref-display").textContent = `${formatINR(state.refBonus)}+`;
+  updateCalculator();
   renderDashboard();
   renderAdminPanel();
-  showToast("Global Cotton Club commission rules updated by Admin!");
+  showToast("Global commission rules saved by Admin.");
 });
 
+// Add Real Member (Admin Only)
+document.getElementById("admin-add-member-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isAdminSession()) return;
+
+  const name = document.getElementById("admin-new-name").value.trim();
+  const city = document.getElementById("admin-new-city").value.trim();
+  const email = document.getElementById("admin-new-email").value.trim().toLowerCase();
+  const password = document.getElementById("admin-new-pass").value;
+  const rate = Math.max(0, Math.min(50, Number(document.getElementById("admin-new-rate").value) || 0));
+  const sponsorId = document.getElementById("admin-new-sponsor").value || null;
+
+  if (state.members.some((m) => m.email.toLowerCase() === email)) {
+    showToast("A member with this email already exists.");
+    return;
+  }
+
+  const newId = generateUniqueMemberId(name);
+  state.members.unshift({
+    id: newId,
+    name,
+    email,
+    password,
+    city,
+    sponsorId,
+    volume: 0,
+    assignedRate: rate,
+    payoutStatus: "Pending",
+  });
+
+  saveState();
+  e.target.reset();
+  renderAdminPanel();
+  showToast(`Added ${name} (${newId}) with ${rate}% commission assigned.`);
+});
+
+// Connection Mapping Operation (Admin Only)
+document.getElementById("admin-link-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isAdminSession()) return;
+
+  const childId = document.getElementById("map-child-select").value;
+  const newSponsorId = document.getElementById("map-sponsor-select").value || null;
+  const member = state.members.find((m) => m.id === childId);
+  if (!member) {
+    showToast("Please select a valid member to connect.");
+    return;
+  }
+  if (wouldCreateCycle(childId, newSponsorId)) {
+    showToast("Invalid connection: a member cannot be linked under themselves or their own downline.");
+    return;
+  }
+
+  member.sponsorId = newSponsorId;
+  saveState();
+  renderDashboard();
+  renderAdminPanel();
+  showToast(
+    newSponsorId
+      ? `Connected ${member.name} under ${newSponsorId}.`
+      : `${member.name} is now a Top-Level Root sponsor.`
+  );
+});
+
+document.getElementById("map-root-select").addEventListener("change", (e) => {
+  state.selectedTreeRootId = e.target.value;
+  renderAdminPanel();
+});
+
+// Member Directory Table Actions (Admin Only)
 document.getElementById("admin-members-tbody").addEventListener("click", (e) => {
+  if (!isAdminSession()) return;
   const btn = e.target.closest("[data-admin-action]");
   if (!btn) return;
   const action = btn.dataset.adminAction;
@@ -1012,55 +1000,26 @@ document.getElementById("admin-members-tbody").addEventListener("click", (e) => 
   const member = state.members.find((m) => m.id === id);
   if (!member) return;
 
-  if (action === "add-sale") {
-    recordAdminSale(member.id, 5000, "Quick Admin Verified Sale");
-    return;
-  } else if (action === "set-rate") {
-    if (state.session?.role !== "admin") {
-      showToast("Only Administrators can assign commission percentages.");
-      return;
-    }
-    const input = document.querySelector(`[data-rate-input="${member.id}"]`);
+  if (action === "set-rate") {
+    const input = document.querySelector(`[data-rate-input="${CSS.escape(member.id)}"]`);
     const newRate = Math.max(0, Math.min(50, Number(input?.value) || 0));
     member.assignedRate = newRate;
-    showToast(`Admin assigned ${newRate}% commission to ${member.name}.`);
+    showToast(`Assigned ${newRate}% commission to ${member.name}.`);
   } else if (action === "toggle-pay") {
     member.payoutStatus = member.payoutStatus === "Paid" ? "Pending" : "Paid";
     showToast(`${member.name} payout marked as ${member.payoutStatus}.`);
   } else if (action === "remove") {
-    if (state.members.length <= 1) {
-      showToast("At least one member must remain in the club.");
-      return;
-    }
+    state.members.forEach((m) => {
+      if (m.sponsorId === id) m.sponsorId = member.sponsorId || null;
+    });
     state.members = state.members.filter((m) => m.id !== id);
-    showToast(`Removed ${member.name} from the directory.`);
+    if (state.selectedTreeRootId === id) state.selectedTreeRootId = "";
+    showToast(`Removed ${member.name}.`);
   }
+
   saveState();
   renderDashboard();
   renderAdminPanel();
-});
-
-document.getElementById("admin-add-member-btn").addEventListener("click", () => {
-  const name = SAMPLE_NAMES[Math.floor(Math.random() * SAMPLE_NAMES.length)];
-  const city = SAMPLE_CITIES[Math.floor(Math.random() * SAMPLE_CITIES.length)];
-  const id = `MT-${name.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-  const rootSponsor = state.members[0]?.id || null;
-  state.members.unshift({
-    id,
-    name,
-    email: `${id.toLowerCase()}@example.com`,
-    password: "cotton123",
-    city,
-    sponsorId: rootSponsor,
-    volume: 10000,
-    assignedRate: state.customRate,
-    referralsCount: 0,
-    l2Count: 0,
-    payoutStatus: "Pending",
-  });
-  saveState();
-  renderAdminPanel();
-  showToast(`Added member ${name} (${id}) to Cotton Club.`);
 });
 
 /* =========================================
@@ -1068,7 +1027,7 @@ document.getElementById("admin-add-member-btn").addEventListener("click", () => 
    ========================================= */
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("hero-limit-display").textContent = formatINR(state.limit);
-document.getElementById("hero-ref-display").textContent = `${formatINR(state.customRefBonus)}+`;
+document.getElementById("hero-ref-display").textContent = `${formatINR(state.refBonus)}+`;
 updateCalculator();
 applyAuthUI();
 renderDashboard();

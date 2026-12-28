@@ -163,10 +163,10 @@
             </ul>
             <div class="hero-card-footer">
               <div>
-                <small>Sample Member Payout</small>
-                <strong>₹11,000 / month</strong>
+                <small>Commission Model</small>
+                <strong>Admin-Verified Payouts</strong>
               </div>
-              <a href="#dashboard" class="text-link">View Live Portal &rarr;</a>
+              <a href="#dashboard" class="text-link">Member Portal &rarr;</a>
             </div>
           </div>
         </div>
@@ -350,8 +350,8 @@
 
             <div class="control-row-2">
               <div class="control-group">
-                <label for="calc-rate">Sales Commission Rate (%)</label>
-                <input type="number" id="calc-rate" min="0" max="50" step="0.5" value="8" class="input-field" />
+                <label for="calc-rate">Sales Commission Rate (%) — <em>Assigned by Admin</em></label>
+                <input type="number" id="calc-rate" min="0" max="50" step="0.5" value="0" class="input-field" readonly />
               </div>
               <div class="control-group">
                 <label for="calc-ref-bonus">Bonus Per Active Referral (₹)</label>
@@ -427,8 +427,8 @@
               </div>
             </div>
 
-            <button id="apply-to-plan-btn" class="btn btn-primary full-width" type="button">
-              Apply These Rules to Live Portal &rarr;
+            <button id="apply-to-plan-btn" class="btn btn-outline full-width" type="button" disabled>
+              Commission % Is Assigned by Admin Only
             </button>
           </div>
         </div>
@@ -479,22 +479,22 @@
             <div class="kpi-grid">
               <div class="kpi-card">
                 <span class="kpi-label">Personal Cotton Volume</span>
-                <strong class="kpi-value" id="kpi-volume">₹28,500</strong>
-                <span class="kpi-foot" id="kpi-limit-note">Crossed ₹10,000 limit</span>
+                <strong class="kpi-value" id="kpi-volume">₹0</strong>
+                <span class="kpi-foot" id="kpi-limit-note">No verified sales yet</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-label">Active Direct Referrals</span>
-                <strong class="kpi-value" id="kpi-referrals">4</strong>
-                <span class="kpi-foot" id="kpi-ref-foot">Level 1 Cotton Club members</span>
+                <strong class="kpi-value" id="kpi-referrals">0</strong>
+                <span class="kpi-foot" id="kpi-ref-foot">0 Level 2 team members</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-label">Sales Commission Rate</span>
-                <strong class="kpi-value" id="kpi-rate">8%</strong>
+                <strong class="kpi-value" id="kpi-rate">0%</strong>
                 <span class="kpi-foot" id="kpi-sales-amt">Assigned by Admin</span>
               </div>
               <div class="kpi-card highlight">
                 <span class="kpi-label">Total Accrued Commission</span>
-                <strong class="kpi-value" id="kpi-total">₹5,780</strong>
+                <strong class="kpi-value" id="kpi-total">₹0</strong>
                 <span class="kpi-foot">Sales + Referral + Team bonuses</span>
               </div>
             </div>
@@ -586,11 +586,16 @@
               <div class="avatar avatar-admin">AD</div>
               <div>
                 <h3 id="admin-welcome-name">Cotton Club Administrator</h3>
-                <span class="member-meta">Role: <strong>Admin</strong> &bull; Full Plan &amp; Member Control</span>
+                <span class="member-meta">Role: <strong>Admin</strong> &bull; Verified Sales, % Assignment &amp; Connection Mapping</span>
               </div>
             </div>
             <div class="admin-top-actions">
-              <button id="admin-add-member-btn" class="btn btn-outline btn-sm" type="button">+ Add Member</button>
+              <div class="dashboard-tabs" role="tablist" aria-label="Admin sections">
+                <button class="admin-tab-btn tab-btn active" data-admin-tab="sales" type="button" role="tab" aria-selected="true">Sales &amp; Rules</button>
+                <button class="admin-tab-btn tab-btn" data-admin-tab="members" type="button" role="tab" aria-selected="false">Members &amp; %</button>
+                <button class="admin-tab-btn tab-btn" data-admin-tab="map" type="button" role="tab" aria-selected="false">Connection Map</button>
+                <button class="admin-tab-btn tab-btn" data-admin-tab="audit" type="button" role="tab" aria-selected="false">Audit Log</button>
+              </div>
               <button id="admin-logout-btn" class="btn btn-admin btn-sm" type="button">Logout Admin</button>
             </div>
           </div>
@@ -604,117 +609,185 @@
             <div class="kpi-card">
               <span class="kpi-label">Total Cotton Sales Volume</span>
               <strong class="kpi-value" id="admin-kpi-volume">₹0</strong>
-              <span class="kpi-foot">Combined member orders</span>
+              <span class="kpi-foot">Verified orders only</span>
             </div>
             <div class="kpi-card">
               <span class="kpi-label">Active Limit Rule</span>
               <strong class="kpi-value" id="admin-kpi-limit">₹10,000</strong>
-              <span class="kpi-foot" id="admin-kpi-rule-sub">8% comm. &bull; ₹750 / ref</span>
+              <span class="kpi-foot" id="admin-kpi-rule-sub">Default 0% &bull; ₹500 / ref</span>
             </div>
             <div class="kpi-card highlight">
               <span class="kpi-label">Total Commissions Payable</span>
               <strong class="kpi-value" id="admin-kpi-payable">₹0</strong>
-              <span class="kpi-foot">Sales + Referral payouts</span>
+              <span class="kpi-foot">Admin-assigned % payouts</span>
             </div>
           </div>
 
-          <div class="admin-settings-box">
-            <h4>Record Verified Cotton Sale (Admin Only)</h4>
-            <p class="muted" style="margin-bottom:0.9rem;">Only Administrators can add sales data. Recording a sale immediately updates the selected member's cotton volume, limit status, and payable commission.</p>
-            <form id="admin-sale-form" class="admin-sale-grid">
-              <div class="form-group">
-                <label for="admin-sale-member">Select Member</label>
-                <select id="admin-sale-member" class="input-field" required></select>
-              </div>
-              <div class="form-group">
-                <label for="admin-sale-amount">Sale Amount (₹)</label>
-                <input type="number" id="admin-sale-amount" class="input-field" min="100" step="100" placeholder="e.g., 5000" required />
-              </div>
-              <div class="form-group">
-                <label for="admin-sale-note">Product / Order Note</label>
-                <input type="text" id="admin-sale-note" class="input-field" placeholder="e.g., Handloom Cotton Sarees" required />
-              </div>
-              <div class="form-group admin-save-wrap">
-                <button type="submit" class="btn btn-admin full-width">+ Record Verified Sale</button>
-              </div>
-            </form>
-          </div>
+          <!-- Admin Tab 1: Sales & Global Rules -->
+          <div id="admin-tab-sales" class="admin-tab-panel active">
+            <div class="admin-settings-box">
+              <h4>Record Verified Cotton Sale (Admin Only)</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Only Administrators can add sales data. Recording a sale immediately updates the selected member's cotton volume, limit status, and payable commission.</p>
+              <form id="admin-sale-form" class="admin-sale-grid">
+                <div class="form-group">
+                  <label for="admin-sale-member">Select Member</label>
+                  <select id="admin-sale-member" class="input-field" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-sale-amount">Sale Amount (₹)</label>
+                  <input type="number" id="admin-sale-amount" class="input-field" min="100" step="100" placeholder="e.g., 5000" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-sale-note">Product / Order Note</label>
+                  <input type="text" id="admin-sale-note" class="input-field" placeholder="e.g., Handloom Cotton Sarees" required />
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-admin full-width">+ Record Verified Sale</button>
+                </div>
+              </form>
+            </div>
 
-          <div class="admin-settings-box">
-            <h4>Global Commission Rules (Admin Only)</h4>
-            <form id="admin-rules-form" class="admin-rules-grid">
-              <div class="form-group">
-                <label for="admin-limit-input">Target Limit (₹)</label>
-                <input type="number" id="admin-limit-input" class="input-field" min="1000" step="500" required />
-              </div>
-              <div class="form-group">
-                <label for="admin-mode-input">Calculation Mode</label>
-                <select id="admin-mode-input" class="input-field">
-                  <option value="total">Full Volume Once Crossed</option>
-                  <option value="excess">Only Excess Above Limit</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="admin-rate-input">Sales Commission (%)</label>
-                <input type="number" id="admin-rate-input" class="input-field" min="0" max="50" step="0.5" required />
-              </div>
-              <div class="form-group">
-                <label for="admin-ref-input">Per Referral Bonus (₹)</label>
-                <input type="number" id="admin-ref-input" class="input-field" min="0" step="50" required />
-              </div>
-              <div class="form-group">
-                <label for="admin-l2-input">Level 2 Bonus (₹)</label>
-                <input type="number" id="admin-l2-input" class="input-field" min="0" step="50" required />
-              </div>
-              <div class="form-group admin-save-wrap">
-                <button type="submit" class="btn btn-primary full-width">Save Global Rules</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="ledger-wrap">
-            <h4>Member Directory, Assigned % &amp; Payout Approvals</h4>
-            <p class="muted" style="margin-bottom:0.8rem;">Commission percentages are assigned strictly by Admin. Enter a custom <strong>%</strong> per member and click <strong>Set %</strong> to assign immediately.</p>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Member ID</th>
-                    <th>Name &amp; City</th>
-                    <th>Cotton Volume</th>
-                    <th>Limit Status</th>
-                    <th>Assigned % (Admin)</th>
-                    <th>Referrals</th>
-                    <th>Payable</th>
-                    <th>Payout Status</th>
-                    <th class="text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-members-tbody"></tbody>
-              </table>
+            <div class="admin-settings-box">
+              <h4>Global Commission Rules (Admin Only)</h4>
+              <form id="admin-rules-form" class="admin-rules-grid">
+                <div class="form-group">
+                  <label for="admin-limit-input">Target Limit (₹)</label>
+                  <input type="number" id="admin-limit-input" class="input-field" min="1000" step="500" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-mode-input">Calculation Mode</label>
+                  <select id="admin-mode-input" class="input-field">
+                    <option value="total">Full Volume Once Crossed</option>
+                    <option value="excess">Only Excess Above Limit</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-rate-input">Default % for New Members</label>
+                  <input type="number" id="admin-rate-input" class="input-field" min="0" max="50" step="0.5" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-ref-input">Per Referral Bonus (₹)</label>
+                  <input type="number" id="admin-ref-input" class="input-field" min="0" step="50" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-l2-input">Level 2 Bonus (₹)</label>
+                  <input type="number" id="admin-l2-input" class="input-field" min="0" step="50" required />
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-primary full-width">Save Global Rules</button>
+                </div>
+              </form>
             </div>
           </div>
 
-          <div class="ledger-wrap" style="margin-top:1.75rem;">
-            <h4>Organization Referral Tree Structure (Admin View)</h4>
-            <p class="muted" style="margin-bottom:0.9rem;">Visual hierarchy showing Sponsor &rarr; Level 1 Direct Referrals &rarr; Level 2 Team Members with their Admin-assigned commission %.</p>
-            <div id="admin-org-tree" class="org-tree-wrap"></div>
+          <!-- Admin Tab 2: Members Directory & Per-Member % Assignment -->
+          <div id="admin-tab-members" class="admin-tab-panel" hidden>
+            <div class="admin-settings-box">
+              <h4>Add Club Member (Admin Only)</h4>
+              <form id="admin-add-member-form" class="admin-rules-grid">
+                <div class="form-group">
+                  <label for="admin-new-name">Full Name</label>
+                  <input type="text" id="admin-new-name" class="input-field" placeholder="Member full name" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-city">City</label>
+                  <input type="text" id="admin-new-city" class="input-field" placeholder="City" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-email">Email Address</label>
+                  <input type="email" id="admin-new-email" class="input-field" placeholder="member@example.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-pass">Initial Password</label>
+                  <input type="password" id="admin-new-pass" class="input-field" placeholder="Min 6 characters" minlength="6" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-rate">Assigned Commission %</label>
+                  <input type="number" id="admin-new-rate" class="input-field" min="0" max="50" step="0.5" value="0" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-sponsor">Sponsor (Optional)</label>
+                  <select id="admin-new-sponsor" class="input-field"></select>
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-primary full-width">+ Add Member</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="ledger-wrap">
+              <h4>Member Directory, Assigned % &amp; Payout Approvals</h4>
+              <p class="muted" style="margin-bottom:0.8rem;">Commission percentages are assigned strictly by Admin. Enter a custom <strong>%</strong> per member and click <strong>Set %</strong> to assign immediately.</p>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Member ID</th>
+                      <th>Name &amp; City</th>
+                      <th>Cotton Volume</th>
+                      <th>Limit Status</th>
+                      <th>Assigned % (Admin)</th>
+                      <th>Referrals</th>
+                      <th>Payable</th>
+                      <th>Payout Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-members-tbody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <div class="ledger-wrap" style="margin-top:1.75rem;">
-            <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
-            <div class="table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Member</th>
-                    <th>Product / Order Note</th>
-                    <th>Added By</th>
-                    <th class="text-right">Sale Amount</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-sales-log-tbody"></tbody>
-              </table>
+
+          <!-- Admin Tab 3: Dedicated Connection Mapping Operation (Tree View) -->
+          <div id="admin-tab-map" class="admin-tab-panel" hidden>
+            <div class="admin-settings-box">
+              <h4>Connection Mapping Operation (Link Sponsor &rarr; Member)</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Assign or move any member under a sponsor to build and manage the referral connection tree.</p>
+              <form id="admin-link-form" class="admin-sale-grid">
+                <div class="form-group">
+                  <label for="map-child-select">Select Member to Connect</label>
+                  <select id="map-child-select" class="input-field" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="map-sponsor-select">Connect Under Sponsor</label>
+                  <select id="map-sponsor-select" class="input-field"></select>
+                </div>
+                <div class="form-group">
+                  <label for="map-root-select">View Tree Starting From</label>
+                  <select id="map-root-select" class="input-field"></select>
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-admin full-width">Update Connection</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="ledger-wrap">
+              <h4>Interactive Organization Connection Tree</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Live visual tree showing Sponsor Root &rarr; Level 1 Direct Referrals &rarr; Level 2 Team Members with their Admin-assigned commission %.</p>
+              <div id="admin-org-tree" class="org-tree-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 4: Verified Sales Audit Log -->
+          <div id="admin-tab-audit" class="admin-tab-panel" hidden>
+            <div class="ledger-wrap">
+              <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Member</th>
+                      <th>Product / Order Note</th>
+                      <th>Added By</th>
+                      <th class="text-right">Sale Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-sales-log-tbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
