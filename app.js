@@ -721,8 +721,8 @@ document.getElementById("join-form").addEventListener("submit", (e) => {
     const password = document.getElementById("join-password").value;
     const sponsorCode = document.getElementById("join-sponsor").value.trim().toUpperCase();
 
-    if (password.length < 6) {
-      showToast("Password must be at least 6 characters.");
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      showToast("Password must be at least 8 characters and include both letters and numbers.");
       return;
     }
 
@@ -1687,10 +1687,12 @@ if (sb) {
   sb.auth.onAuthStateChange(async (event) => {
     if (state.skipAuthEvent) return;
     if (event === "PASSWORD_RECOVERY") {
-      const newPass = window.prompt("Enter your new Cotton Club password (minimum 6 characters):");
-      if (newPass && newPass.trim().length >= 6) {
+      const newPass = window.prompt("Enter your new Cotton Club password (min 8 chars, letters & numbers):");
+      if (newPass && newPass.trim().length >= 8) {
         const { error } = await sb.auth.updateUser({ password: newPass.trim() });
         showToast(error ? error.message : "Password updated! You are now signed in.");
+      } else if (newPass !== null) {
+        showToast("Password must be at least 8 characters.");
       }
       refreshSessionAndData();
       return;
