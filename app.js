@@ -740,6 +740,17 @@ document.getElementById("join-form").addEventListener("submit", (e) => {
       return;
     }
 
+    // Supabase returns user.identities = [] when email is ALREADY registered (no new email sent)
+    if (authData?.user && Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+      closeJoinModal();
+      openLoginModal("user");
+      document.getElementById("user-login-id").value = email;
+      userLoginError.textContent = "This email is already registered. Please sign in or click Forgot password.";
+      userLoginError.hidden = false;
+      showToast("Account already exists — please sign in.");
+      return;
+    }
+
     e.target.reset();
     closeJoinModal();
 
@@ -748,7 +759,7 @@ document.getElementById("join-form").addEventListener("submit", (e) => {
       showToast(`Welcome to Cotton Club, ${name}!`);
       document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
     } else {
-      showToast("Account created! Please check your email and click the confirmation link, then Sign In.");
+      showToast("Account created! Please check your inbox (and Spam) for the verification link.");
     }
   });
 });
@@ -811,6 +822,30 @@ loginModal.addEventListener("click", (e) => {
 document.getElementById("switch-to-join-btn").addEventListener("click", () => {
   closeLoginModal();
   openJoinModal();
+});
+
+document.getElementById("forgot-password-btn").addEventListener("click", () => {
+  if (!sb) return;
+  const email = document.getElementById("user-login-id").value.trim().toLowerCase();
+  if (!email) {
+    userLoginError.textContent = "Enter your registered Member Email above first, then click Forgot password.";
+    userLoginError.hidden = false;
+    document.getElementById("user-login-id").focus();
+    return;
+  }
+
+  withBusyButton(document.getElementById("forgot-password-btn"), async () => {
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname,
+    });
+    if (error) {
+      userLoginError.textContent = error.message || "Could not send password reset email.";
+      userLoginError.hidden = false;
+      return;
+    }
+    userLoginError.hidden = true;
+    showToast(`Password reset link sent to ${email} (check Spam if not in Inbox).`);
+  });
 });
 
 userLoginForm.addEventListener("submit", (e) => {
@@ -1649,8 +1684,17 @@ document.getElementById("admin-directory-tbody").addEventListener("click", (e) =
 document.getElementById("year").textContent = new Date().getFullYear();
 
 if (sb) {
-  sb.auth.onAuthStateChange((event) => {
+  sb.auth.onAuthStateChange(async (event) => {
     if (state.skipAuthEvent) return;
+    if (event === "PASSWORD_RECOVERY") {
+      const newPass = window.prompt("Enter your new Cotton Club password (minimum 6 characters):");
+      if (newPass && newPass.trim().length >= 6) {
+        const { error } = await sb.auth.updateUser({ password: newPass.trim() });
+        showToast(error ? error.message : "Password updated! You are now signed in.");
+      }
+      refreshSessionAndData();
+      return;
+    }
     if (event === "SIGNED_IN" || event === "USER_UPDATED") {
       if (window.location.hash.includes("access_token") || window.location.hash.includes("type=signup")) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
