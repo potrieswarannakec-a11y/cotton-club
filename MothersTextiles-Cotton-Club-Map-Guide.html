@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MothersTextiles — Cotton Club | Brief System Guide &amp; Connection Map</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 13mm 13mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: #18201C;
+      background: #FFFFFF;
+      line-height: 1.48;
+      font-size: 9.6pt;
+      margin: 0;
+    }
+    .cover {
+      background: linear-gradient(135deg, #1F3B31 0%, #13221C 100%);
+      color: #FBF9F5;
+      padding: 22px 26px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border-bottom: 4px solid #C48B4D;
+    }
+    .eyebrow {
+      font-size: 7.8pt;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #E2B87D;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .cover h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21pt;
+      margin: 0 0 6px;
+      color: #FFFFFF;
+    }
+    .cover p {
+      margin: 0;
+      font-size: 9.6pt;
+      color: rgba(251, 249, 245, 0.86);
+    }
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 8.3pt;
+      color: rgba(251, 249, 245, 0.84);
+    }
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13pt;
+      color: #1F3B31;
+      border-bottom: 1.5px solid #E2B87D;
+      padding-bottom: 3px;
+      margin: 15px 0 8px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 9.8pt;
+      color: #1F3B31;
+      margin: 8px 0 4px;
+    }
+    p { margin: 0 0 6px; }
+    ul { margin: 3px 0 8px; padding-left: 17px; }
+    li { margin-bottom: 3px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .box {
+      background: #FAF8F4;
+      border: 1px solid #E2DDD3;
+      border-left: 3.5px solid #1F3B31;
+      border-radius: 6px;
+      padding: 9px 11px;
+      page-break-inside: avoid;
+    }
+    .box.gold {
+      border-left-color: #C48B4D;
+      background: #FDF8F0;
+    }
+    .diagram-card {
+      border: 1px solid #DDD6C9;
+      border-radius: 10px;
+      background: #FCFBF8;
+      padding: 12px 10px 8px;
+      margin: 8px 0 12px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .diagram-caption {
+      font-size: 8pt;
+      color: #5A635E;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 8.6pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #1F3B31;
+      color: #FFFFFF;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+      font-size: 8.1pt;
+    }
+    td {
+      padding: 5.5px 8px;
+      border-bottom: 1px solid #E2DDD3;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #FAF8F4; }
+    code {
+      background: #EFEBE2;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 8pt;
+    }
+    .footer-note {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #E2DDD3;
+      font-size: 7.8pt;
+      color: #5A635E;
+      text-align: center;
+    }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Cover -->
+  <div class="cover">
+    <div class="eyebrow">MothersTextiles &bull; Brief System Guide &amp; Map</div>
+    <h1>Cotton Club — How Everything Works</h1>
+    <p>A clean, secure, Admin-controlled community platform to promote pure cotton textiles with verified sales, performance-based bonuses, and hierarchical referral tree mapping.</p>
+    <div class="meta-strip">
+      <span><strong>Live Website:</strong> motherstextiles-cotton-club.vercel.app</span>
+      <span><strong>Backend:</strong> Supabase PostgreSQL (Mumbai)</span>
+      <span><strong>Admin:</strong> motherstextiles006@gmail.com</span>
+    </div>
+  </div>
+
+  <h2>1. Brief Overview</h2>
+  <p><strong>MothersTextiles — Cotton Club</strong> connects real cotton promoters in a structured referral network. <strong>All rules are controlled strictly by the Administrator</strong> — there is zero fake data, zero invented products, and no public hardcoded commission figures.</p>
+
+  <div class="grid-2">
+    <div class="box">
+      <h3>Key Member Rules</h3>
+      <ul>
+        <li><strong>Sign Up (Join Club):</strong> Creates a new member account starting at <code>₹0</code> volume and <code>0%</code> rate.</li>
+        <li><strong>Sign In:</strong> Existing members access their personal dashboard, verified sales ledger, and own referral tree.</li>
+        <li><strong>Read-Only Sales:</strong> Members <strong>cannot</strong> enter or edit sales, limits, or commission %.</li>
+      </ul>
+    </div>
+    <div class="box gold">
+      <h3>Strict Admin Control</h3>
+      <ul>
+        <li><strong>Admin Only:</strong> Sets official target limit, calculation mode, and performance-based bonuses.</li>
+        <li><strong>Verified Sales:</strong> Only Admin records cotton sales (logged permanently in the Audit Log).</li>
+        <li><strong>Per-Member %:</strong> Admin assigns each member's individual commission percentage.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>2. System Architecture &amp; Data Flow Map</h2>
+  <div class="diagram-card">
+    <svg viewBox="0 0 740 165" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F3B31"/>
+        </marker>
+      </defs>
+      <!-- Visitors / Members -->
+      <rect x="12" y="18" width="165" height="54" rx="8" fill="#EAF1ED" stroke="#1F3B31" stroke-width="1.6"/>
+      <text x="94" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3B31">Members (Users)</text>
+      <text x="94" y="56" text-anchor="middle" font-size="8.6" fill="#4A5550">Join Club / Sign In / Tree</text>
+
+      <!-- Admin -->
+      <rect x="12" y="92" width="165" height="54" rx="8" fill="#1B2326" stroke="#C48B4D" stroke-width="1.6"/>
+      <text x="94" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#F4D8AE">Admin (Owner)</text>
+      <text x="94" y="130" text-anchor="middle" font-size="8.6" fill="#E6E1D6">Sales, %, Rules &amp; Map</text>
+
+      <!-- Vercel -->
+      <rect x="242" y="48" width="190" height="70" rx="10" fill="#FFFFFF" stroke="#1F3B31" stroke-width="1.8"/>
+      <text x="337" y="72" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F3B31">Vercel Website (HTTPS)</text>
+      <text x="337" y="88" text-anchor="middle" font-size="8.5" fill="#5A635E">motherstextiles-cotton-club</text>
+      <text x="337" y="102" text-anchor="middle" font-size="8.5" fill="#5A635E">.vercel.app (Security Headers)</text>
+
+      <!-- Supabase -->
+      <rect x="498" y="16" width="226" height="134" rx="10" fill="#FDF8F0" stroke="#C48B4D" stroke-width="1.8"/>
+      <text x="611" y="37" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1F3B31">Supabase Backend (Mumbai)</text>
+      <rect x="514" y="48" width="194" height="24" rx="4" fill="#FFFFFF" stroke="#D5CCC0"/>
+      <text x="611" y="64" text-anchor="middle" font-size="8.7" font-weight="600" fill="#1F3B31">Auth (Encrypted Passwords)</text>
+      <rect x="514" y="78" width="194" height="24" rx="4" fill="#FFFFFF" stroke="#D5CCC0"/>
+      <text x="611" y="94" text-anchor="middle" font-size="8.7" font-weight="600" fill="#1F3B31">PostgreSQL + Strict Admin RLS</text>
+      <rect x="514" y="108" width="194" height="30" rx="4" fill="#EAF1ED" stroke="#1F3B31" stroke-width="0.9"/>
+      <text x="611" y="122" text-anchor="middle" font-size="8" font-weight="600" fill="#1F3B31">Tables: settings &bull; members</text>
+      <text x="611" y="133" text-anchor="middle" font-size="8" font-weight="600" fill="#1F3B31">sales_log &bull; ledger</text>
+
+      <!-- Arrows -->
+      <line x1="177" y1="45" x2="240" y2="73" stroke="#1F3B31" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="177" y1="119" x2="240" y2="95" stroke="#1F3B31" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="432" y1="83" x2="496" y2="83" stroke="#1F3B31" stroke-width="1.7" marker-end="url(#arr)"/>
+    </svg>
+    <div class="diagram-caption">Figure 1: All logins and writes pass through Supabase Auth &amp; PostgreSQL Row Level Security (RLS). Non-admin accounts cannot modify rules, sales, %, or tree links.</div>
+  </div>
+
+  <h2>3. Hierarchical Referral Connection Map (Tree Structure)</h2>
+  <p>In <strong>Admin Panel → Connection Map</strong>, Admin can connect or move any member under any Sponsor (with cycle protection) and view the live hierarchy starting from any Root node:</p>
+  <div class="diagram-card">
+    <svg viewBox="0 0 740 218" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <!-- Connectors Root to L1 -->
+      <line x1="370" y1="54" x2="370" y2="74" stroke="#9C9284" stroke-width="1.8"/>
+      <line x1="185" y1="74" x2="555" y2="74" stroke="#9C9284" stroke-width="1.8"/>
+      <line x1="185" y1="74" x2="185" y2="92" stroke="#9C9284" stroke-width="1.8"/>
+      <line x1="555" y1="74" x2="555" y2="92" stroke="#9C9284" stroke-width="1.8"/>
+
+      <!-- Connectors L1-A to L2 -->
+      <line x1="185" y1="136" x2="185" y2="152" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="95" y1="152" x2="275" y2="152" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="95" y1="152" x2="95" y2="168" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="275" y1="152" x2="275" y2="168" stroke="#9C9284" stroke-width="1.6"/>
+
+      <!-- Connectors L1-B to L2 -->
+      <line x1="555" y1="136" x2="555" y2="152" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="465" y1="152" x2="645" y2="152" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="465" y1="152" x2="465" y2="168" stroke="#9C9284" stroke-width="1.6"/>
+      <line x1="645" y1="152" x2="645" y2="168" stroke="#9C9284" stroke-width="1.6"/>
+
+      <!-- Root Node -->
+      <rect x="265" y="10" width="210" height="44" rx="8" fill="#1F3B31"/>
+      <text x="370" y="29" text-anchor="middle" font-size="8.2" font-weight="700" fill="#E2B87D">SPONSOR ROOT</text>
+      <text x="370" y="45" text-anchor="middle" font-size="9.2" font-weight="600" fill="#FFFFFF">Top Member &bull; Vol &bull; Admin %</text>
+
+      <!-- L1 Nodes -->
+      <rect x="95" y="92" width="180" height="44" rx="7" fill="#FFFFFF" stroke="#1F3B31" stroke-width="1.8"/>
+      <rect x="95" y="92" width="180" height="6" rx="2" fill="#1F3B31"/>
+      <text x="185" y="112" text-anchor="middle" font-size="8" font-weight="700" fill="#1F3B31">LEVEL 1 DIRECT</text>
+      <text x="185" y="126" text-anchor="middle" font-size="8.6" fill="#4A5550">Member ID &bull; Vol &bull; Admin %</text>
+
+      <rect x="465" y="92" width="180" height="44" rx="7" fill="#FFFFFF" stroke="#1F3B31" stroke-width="1.8"/>
+      <rect x="465" y="92" width="180" height="6" rx="2" fill="#1F3B31"/>
+      <text x="555" y="112" text-anchor="middle" font-size="8" font-weight="700" fill="#1F3B31">LEVEL 1 DIRECT</text>
+      <text x="555" y="126" text-anchor="middle" font-size="8.6" fill="#4A5550">Member ID &bull; Vol &bull; Admin %</text>
+
+      <!-- L2 Nodes -->
+      <rect x="20" y="168" width="150" height="40" rx="6" fill="#FCF9F4" stroke="#C48B4D" stroke-width="1.4"/>
+      <text x="95" y="185" text-anchor="middle" font-size="7.6" font-weight="700" fill="#8A5820">LEVEL 2 TEAM</text>
+      <text x="95" y="199" text-anchor="middle" font-size="8" fill="#5A635E">Sub-Referral &bull; Admin %</text>
+
+      <rect x="200" y="168" width="150" height="40" rx="6" fill="#FCF9F4" stroke="#C48B4D" stroke-width="1.4"/>
+      <text x="275" y="185" text-anchor="middle" font-size="7.6" font-weight="700" fill="#8A5820">LEVEL 2 TEAM</text>
+      <text x="275" y="199" text-anchor="middle" font-size="8" fill="#5A635E">Sub-Referral &bull; Admin %</text>
+
+      <rect x="390" y="168" width="150" height="40" rx="6" fill="#FCF9F4" stroke="#C48B4D" stroke-width="1.4"/>
+      <text x="465" y="185" text-anchor="middle" font-size="7.6" font-weight="700" fill="#8A5820">LEVEL 2 TEAM</text>
+      <text x="465" y="199" text-anchor="middle" font-size="8" fill="#5A635E">Sub-Referral &bull; Admin %</text>
+
+      <rect x="570" y="168" width="150" height="40" rx="6" fill="#FCF9F4" stroke="#C48B4D" stroke-width="1.4"/>
+      <text x="645" y="185" text-anchor="middle" font-size="7.6" font-weight="700" fill="#8A5820">LEVEL 2 TEAM</text>
+      <text x="645" y="199" text-anchor="middle" font-size="8" fill="#5A635E">Sub-Referral &bull; Admin %</text>
+    </svg>
+    <div class="diagram-caption">Figure 2: Generic tree blueprint (zero fake member names). Real member cards populate live from <code>public.members.sponsor_id</code>.</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>4. Admin Control Panel Map (4 Dedicated Tabs)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Admin Tab</th>
+        <th style="width: 48%;">Actions Available (Admin Only)</th>
+        <th style="width: 28%;">Supabase Table Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Sales &amp; Rules</strong></td>
+        <td>Record verified cotton sales (member, ₹ amount, product note) &amp; set official target limit, calculation mode (<em>Full Volume</em> / <em>Excess Above Limit</em>), default %, and performance bonuses.</td>
+        <td><code>members</code>, <code>sales_log</code>,<br /><code>ledger</code>, <code>settings</code></td>
+      </tr>
+      <tr>
+        <td><strong>2. Members &amp; %</strong></td>
+        <td>Add real club members, assign each member's individual commission <strong>%</strong> (<code>Set %</code>), view limit status &amp; payable amount, approve/reopen payouts (<code>Paid</code> / <code>Pending</code>), or remove accounts.</td>
+        <td><code>members</code></td>
+      </tr>
+      <tr>
+        <td><strong>3. Connection Map</strong></td>
+        <td>Link or move any member under any Sponsor (cycle-protected), pick any Root member, and inspect the live visual referral tree.</td>
+        <td><code>members.sponsor_id</code></td>
+      </tr>
+      <tr>
+        <td><strong>4. Audit Log</strong></td>
+        <td>Permanent read-only history of every verified cotton sale recorded by Admin (date, member, order note, amount).</td>
+        <td><code>sales_log</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. End-to-End Business Workflow Map</h2>
+  <div class="diagram-card">
+    <svg viewBox="0 0 740 82" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#C48B4D"/>
+        </marker>
+      </defs>
+      <rect x="6" y="14" width="128" height="52" rx="8" fill="#EAF1ED" stroke="#1F3B31" stroke-width="1.4"/>
+      <text x="70" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F3B31">1. Join Club</text>
+      <text x="70" y="51" text-anchor="middle" font-size="7.6" fill="#4A5550">Email verified signup</text>
+
+      <rect x="156" y="14" width="128" height="52" rx="8" fill="#FFFFFF" stroke="#1F3B31" stroke-width="1.4"/>
+      <text x="220" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F3B31">2. Map &amp; Set %</text>
+      <text x="220" y="51" text-anchor="middle" font-size="7.6" fill="#4A5550">Admin links sponsor &amp; %</text>
+
+      <rect x="306" y="14" width="128" height="52" rx="8" fill="#FFFFFF" stroke="#1F3B31" stroke-width="1.4"/>
+      <text x="370" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F3B31">3. Record Sale</text>
+      <text x="370" y="51" text-anchor="middle" font-size="7.6" fill="#4A5550">Admin-only entry + log</text>
+
+      <rect x="456" y="14" width="128" height="52" rx="8" fill="#FDF8F0" stroke="#C48B4D" stroke-width="1.4"/>
+      <text x="520" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8A5820">4. Limit Check</text>
+      <text x="520" y="51" text-anchor="middle" font-size="7.6" fill="#5A635E">Volume &ge; Admin limit</text>
+
+      <rect x="606" y="14" width="128" height="52" rx="8" fill="#1F3B31"/>
+      <text x="670" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F4D8AE">5. Approve Payout</text>
+      <text x="670" y="51" text-anchor="middle" font-size="7.6" fill="#FFFFFF">Performance bonus paid</text>
+
+      <line x1="134" y1="40" x2="154" y2="40" stroke="#C48B4D" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="284" y1="40" x2="304" y2="40" stroke="#C48B4D" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="434" y1="40" x2="454" y2="40" stroke="#C48B4D" stroke-width="2" marker-end="url(#arr2)"/>
+      <line x1="584" y1="40" x2="604" y2="40" stroke="#C48B4D" stroke-width="2" marker-end="url(#arr2)"/>
+    </svg>
+    <div class="diagram-caption">Figure 3: Complete lifecycle from member registration to Admin-verified performance payout.</div>
+  </div>
+
+  <h2>6. Security Summary &amp; Quick Reference</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">Security Layer</th>
+        <th style="width: 70%;">How It Protects MothersTextiles</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Supabase Auth (Bcrypt)</strong></td>
+        <td>Passwords are encrypted on Supabase servers; zero passwords are stored in the website code.</td>
+      </tr>
+      <tr>
+        <td><strong>Row Level Security (RLS)</strong></td>
+        <td>Database blocks non-admin users from altering <code>settings</code>, <code>sales_log</code>, <code>ledger</code>, <code>volume</code>, <code>assigned_rate</code>, or <code>sponsor_id</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Private Admin Lookup</strong></td>
+        <td>Authorized admin emails live inside an unexposed <code>private</code> schema checked via <code>SECURITY DEFINER</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>XSS &amp; HTTP Headers</strong></td>
+        <td>All rendered user text is escaped via <code>escapeHTML()</code>; Vercel sends <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, and <code>Referrer-Policy</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Cycle Protection</strong></td>
+        <td>Connection Map blocks linking any member under themselves or their own downline.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <h3>Live Links</h3>
+    <ul>
+      <li><strong>Website (Vercel):</strong> <code>https://motherstextiles-cotton-club.vercel.app</code></li>
+      <li><strong>Admin Email:</strong> <code>motherstextiles006@gmail.com</code> (password kept private in Supabase Auth)</li>
+      <li><strong>Supabase Project:</strong> <code>motherstextiles-cotton-club</code> (<code>ap-south-1</code> Mumbai)</li>
+      <li><strong>GitHub Repo:</strong> <code>https://github.com/potrieswarannakec-a11y/cotton-club</code></li>
+    </ul>
+  </div>
+
+  <div class="footer-note">
+    <strong>MothersTextiles — Cotton Club</strong> &bull; Promoting Pure Cotton &bull; Brief Guide &amp; Connection Map (December 2026)<br />
+    Zero fake data &bull; Zero invented products &bull; Performance-based Admin-controlled payouts.
+  </div>
+
+</body>
+</html>

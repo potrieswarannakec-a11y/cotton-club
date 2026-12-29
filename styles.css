@@ -1457,19 +1457,8 @@ input[type="range"] {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 1.15rem;
   position: relative;
   padding-top: 22px;
-}
-
-.tree-children::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 85px;
-  right: 85px;
-  height: 2px;
-  background: var(--border-strong);
 }
 
 .tree-branch {
@@ -1477,21 +1466,91 @@ input[type="range"] {
   flex-direction: column;
   align-items: center;
   position: relative;
+  padding: 0 0.65rem;
 }
 
-.tree-branch::before {
+/* Exact CSS half-width connectors aligned cleanly to each branch's center */
+.tree-branch::before,
+.tree-branch::after {
   content: "";
   position: absolute;
   top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 2px;
+  right: 50%;
+  width: 50%;
   height: 22px;
-  background: var(--border-strong);
+  border-top: 2px solid var(--border-strong);
 }
 
-.tree-children.single::before {
+.tree-branch::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid var(--border-strong);
+}
+
+.tree-branch:only-child::before,
+.tree-branch:only-child::after {
   display: none;
+}
+
+.tree-branch:only-child {
+  padding-top: 0;
+}
+
+.tree-children.single {
+  padding-top: 0;
+}
+
+.tree-branch:first-child::before {
+  border-top: none;
+}
+
+.tree-branch:last-child::after {
+  border-top: none;
+}
+
+.tree-branch:last-child::before {
+  border-right: 2px solid var(--border-strong);
+  border-top-right-radius: 6px;
+}
+
+.tree-branch:first-child::after {
+  border-top-left-radius: 6px;
+}
+
+.directory-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.directory-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.input-search {
+  width: 240px;
+  padding: 0.48rem 0.78rem;
+  font-size: 0.84rem;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
 .admin-pct-wrap {

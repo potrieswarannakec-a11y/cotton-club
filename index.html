@@ -358,17 +358,17 @@
 
           <div class="calc-results card">
             <div class="status-banner" id="calc-status-banner">
-              <span class="status-badge unlocked" id="calc-status-badge">Limit Crossed! Commission Unlocked</span>
-              <span class="tier-pill" id="calc-tier-name">Loom Partner</span>
+              <span class="status-badge locked" id="calc-status-badge">Loading Official Rules...</span>
+              <span class="tier-pill" id="calc-tier-name">Admin Rules</span>
             </div>
 
             <div class="limit-progress">
               <div class="progress-meta">
                 <span>Progress toward limit</span>
-                <strong id="calc-progress-text">300% of ₹10,000</strong>
+                <strong id="calc-progress-text">0%</strong>
               </div>
               <div class="progress-track">
-                <div id="calc-progress-fill" class="progress-fill" style="width: 100%;"></div>
+                <div id="calc-progress-fill" class="progress-fill" style="width: 0%;"></div>
               </div>
             </div>
 
@@ -381,19 +381,19 @@
             <div class="breakdown-list">
               <div class="breakdown-row">
                 <span>Eligible Commission Volume</span>
-                <strong id="bd-eligible-vol">₹30,000</strong>
+                <strong id="bd-eligible-vol">₹0</strong>
               </div>
               <div class="breakdown-row">
-                <span>Sales Commission (<span id="bd-rate">8%</span>)</span>
-                <strong id="bd-sales-comm">₹2,400</strong>
+                <span>Sales Commission (<span id="bd-rate">0%</span>)</span>
+                <strong id="bd-sales-comm">₹0</strong>
               </div>
               <div class="breakdown-row">
-                <span>Direct Referral Commission (<span id="bd-ref-count">6</span> &times; <span id="bd-ref-rate">₹750</span>)</span>
-                <strong id="bd-ref-comm">₹4,500</strong>
+                <span>Direct Referral Commission (<span id="bd-ref-count">0</span> &times; <span id="bd-ref-rate">₹0</span>)</span>
+                <strong id="bd-ref-comm">₹0</strong>
               </div>
               <div class="breakdown-row">
-                <span>Level 2 Team Bonus (<span id="bd-l2-count">4</span> &times; <span id="bd-l2-rate">₹250</span>)</span>
-                <strong id="bd-l2-comm">₹1,000</strong>
+                <span>Level 2 Team Bonus (<span id="bd-l2-count">0</span> &times; <span id="bd-l2-rate">₹0</span>)</span>
+                <strong id="bd-l2-comm">₹0</strong>
               </div>
             </div>
 
@@ -593,11 +593,11 @@
             </div>
           </div>
 
-          <!-- Admin Tab 1: Sales & Global Rules -->
+          <!-- Admin Tab 1: Sales, Performance Bonus & Global Rules -->
           <div id="admin-tab-sales" class="admin-tab-panel active">
             <div class="admin-settings-box">
               <h4>Record Verified Cotton Sale (Admin Only)</h4>
-              <p class="muted" style="margin-bottom:0.9rem;">Only Administrators can add sales data. Recording a sale immediately updates the selected member's cotton volume, limit status, and payable commission.</p>
+              <p class="muted" style="margin-bottom:0.9rem;">Only Administrators can add sales data. Recording a sale atomically updates the member's cotton volume, limit status, commission ledger, and audit log.</p>
               <form id="admin-sale-form" class="admin-sale-grid">
                 <div class="form-group">
                   <label for="admin-sale-member">Select Member</label>
@@ -605,14 +605,43 @@
                 </div>
                 <div class="form-group">
                   <label for="admin-sale-amount">Sale Amount (₹)</label>
-                  <input type="number" id="admin-sale-amount" class="input-field" min="100" step="100" placeholder="e.g., 5000" required />
+                  <input type="number" id="admin-sale-amount" class="input-field" min="1" step="1" placeholder="Enter order amount" required />
                 </div>
                 <div class="form-group">
                   <label for="admin-sale-note">Product / Order Note</label>
-                  <input type="text" id="admin-sale-note" class="input-field" placeholder="e.g., Handloom Cotton Sarees" required />
+                  <input type="text" id="admin-sale-note" class="input-field" placeholder="Product or invoice reference" required />
                 </div>
                 <div class="form-group admin-save-wrap">
                   <button type="submit" class="btn btn-admin full-width">+ Record Verified Sale</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-settings-box">
+              <h4>Award Performance Referral / Team Bonus (Admin Only)</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Award verified performance-based referral or team bonuses directly into a member's commission ledger.</p>
+              <form id="admin-bonus-form" class="admin-sale-grid">
+                <div class="form-group">
+                  <label for="admin-bonus-member">Select Member</label>
+                  <select id="admin-bonus-member" class="input-field" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-bonus-category">Bonus Type</label>
+                  <select id="admin-bonus-category" class="input-field">
+                    <option value="Referral">Performance Referral Bonus</option>
+                    <option value="Team Bonus">Level 2 Team Bonus</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admin-bonus-amount">Bonus Amount (₹)</label>
+                  <input type="number" id="admin-bonus-amount" class="input-field" min="1" step="1" placeholder="Bonus amount" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-bonus-note">Reason / Note</label>
+                  <input type="text" id="admin-bonus-note" class="input-field" placeholder="e.g., Monthly referral performance" required />
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-primary full-width">+ Award Performance Bonus</button>
                 </div>
               </form>
             </div>
@@ -622,7 +651,7 @@
               <form id="admin-rules-form" class="admin-rules-grid">
                 <div class="form-group">
                   <label for="admin-limit-input">Target Limit (₹)</label>
-                  <input type="number" id="admin-limit-input" class="input-field" min="1000" step="500" required />
+                  <input type="number" id="admin-limit-input" class="input-field" min="0" step="100" required />
                 </div>
                 <div class="form-group">
                   <label for="admin-mode-input">Calculation Mode</label>
@@ -636,11 +665,11 @@
                   <input type="number" id="admin-rate-input" class="input-field" min="0" max="50" step="0.5" required />
                 </div>
                 <div class="form-group">
-                  <label for="admin-ref-input">Per Referral Bonus (₹)</label>
+                  <label for="admin-ref-input">Referral Bonus Reference (₹)</label>
                   <input type="number" id="admin-ref-input" class="input-field" min="0" step="50" required />
                 </div>
                 <div class="form-group">
-                  <label for="admin-l2-input">Level 2 Bonus (₹)</label>
+                  <label for="admin-l2-input">Team Bonus Reference (₹)</label>
                   <input type="number" id="admin-l2-input" class="input-field" min="0" step="50" required />
                 </div>
                 <div class="form-group admin-save-wrap">
@@ -653,7 +682,8 @@
           <!-- Admin Tab 2: Members Directory & Per-Member % Assignment -->
           <div id="admin-tab-members" class="admin-tab-panel" hidden>
             <div class="admin-settings-box">
-              <h4>Add Club Member (Admin Only)</h4>
+              <h4>Pre-Register Club Member (Admin Only)</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Add a member record with their assigned commission %. When they later sign up via Join Club with this email, their profile links automatically.</p>
               <form id="admin-add-member-form" class="admin-rules-grid">
                 <div class="form-group">
                   <label for="admin-new-name">Full Name</label>
@@ -666,6 +696,10 @@
                 <div class="form-group">
                   <label for="admin-new-email">Email Address</label>
                   <input type="email" id="admin-new-email" class="input-field" placeholder="member@example.com" required />
+                </div>
+                <div class="form-group">
+                  <label for="admin-new-phone">Phone (Optional)</label>
+                  <input type="tel" id="admin-new-phone" class="input-field" placeholder="Phone number" />
                 </div>
                 <div class="form-group">
                   <label for="admin-new-rate">Assigned Commission %</label>
@@ -682,8 +716,16 @@
             </div>
 
             <div class="ledger-wrap">
-              <h4>Member Directory, Assigned % &amp; Payout Approvals</h4>
-              <p class="muted" style="margin-bottom:0.8rem;">Commission percentages are assigned strictly by Admin. Enter a custom <strong>%</strong> per member and click <strong>Set %</strong> to assign immediately.</p>
+              <div class="directory-toolbar">
+                <div>
+                  <h4>Member Directory, Assigned % &amp; Payout Approvals</h4>
+                  <p class="muted" style="margin-bottom:0;">Commission percentages are assigned strictly by Admin. Enter a custom <strong>%</strong> per member and click <strong>Set %</strong>.</p>
+                </div>
+                <div class="directory-controls">
+                  <input type="search" id="admin-member-search" class="input-field input-search" placeholder="Search name, ID, email or city..." aria-label="Search members" />
+                  <button id="export-csv-btn" class="btn btn-outline btn-sm" type="button">Export Payout CSV</button>
+                </div>
+              </div>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead>
@@ -694,13 +736,18 @@
                       <th>Limit Status</th>
                       <th>Assigned % (Admin)</th>
                       <th>Referrals</th>
-                      <th>Payable</th>
+                      <th>Payable (Sales + Bonus)</th>
                       <th>Payout Status</th>
                       <th class="text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="admin-members-tbody"></tbody>
                 </table>
+              </div>
+              <div id="admin-pagination" class="pagination-bar" hidden>
+                <button id="admin-prev-page" class="btn btn-outline btn-xs" type="button">&larr; Prev</button>
+                <span id="admin-page-info" class="muted">Page 1 of 1</span>
+                <button id="admin-next-page" class="btn btn-outline btn-xs" type="button">Next &rarr;</button>
               </div>
             </div>
           </div>
@@ -731,7 +778,7 @@
 
             <div class="ledger-wrap">
               <h4>Interactive Organization Connection Tree</h4>
-              <p class="muted" style="margin-bottom:0.9rem;">Live visual tree showing Sponsor Root &rarr; Level 1 Direct Referrals &rarr; Level 2 Team Members with their Admin-assigned commission %.</p>
+              <p class="muted" style="margin-bottom:0.9rem;">Live recursive visual tree showing Sponsor Root and all connected downline levels with their Admin-assigned commission %.</p>
               <div id="admin-org-tree" class="org-tree-wrap"></div>
             </div>
           </div>
@@ -740,6 +787,7 @@
           <div id="admin-tab-audit" class="admin-tab-panel" hidden>
             <div class="ledger-wrap">
               <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
+              <p class="muted" style="margin-bottom:0.8rem;">Every verified order logged here. Use <strong>Void</strong> only to reverse an accidental entry.</p>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead>
@@ -749,6 +797,7 @@
                       <th>Product / Order Note</th>
                       <th>Added By</th>
                       <th class="text-right">Sale Amount</th>
+                      <th class="text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody id="admin-sales-log-tbody"></tbody>
@@ -799,7 +848,7 @@
       </div>
       <div class="footer-links">
         <a href="#how-it-works">How It Works</a>
-        <a href="#tiers">Tiers</a>
+        <a href="#tiers">Plan Rules</a>
         <a href="#calculator">Calculator</a>
         <a href="#dashboard">Portal</a>
         <button id="open-admin-login-btn" class="link-btn" type="button">Admin Login</button>
@@ -830,11 +879,11 @@
       <form id="user-login-form" class="modal-form">
         <div class="form-group">
           <label for="user-login-id">Member Email</label>
-          <input type="email" id="user-login-id" class="input-field" placeholder="Enter your registered email" required />
+          <input type="email" id="user-login-id" class="input-field" autocomplete="email" placeholder="Enter your registered email" required />
         </div>
         <div class="form-group">
           <label for="user-login-pass">Password</label>
-          <input type="password" id="user-login-pass" class="input-field" placeholder="Enter your password" required />
+          <input type="password" id="user-login-pass" class="input-field" autocomplete="current-password" placeholder="Enter your password" required />
         </div>
         <p id="user-login-error" class="form-error" hidden></p>
         <button type="submit" class="btn btn-primary full-width btn-lg">Sign In as Member</button>
@@ -847,11 +896,11 @@
       <form id="admin-login-form" class="modal-form" hidden>
         <div class="form-group">
           <label for="admin-login-email">Administrator Email</label>
-          <input type="email" id="admin-login-email" class="input-field" placeholder="Enter administrator email" required />
+          <input type="email" id="admin-login-email" class="input-field" autocomplete="email" placeholder="Enter administrator email" required />
         </div>
         <div class="form-group">
           <label for="admin-login-pass">Admin Password</label>
-          <input type="password" id="admin-login-pass" class="input-field" placeholder="Enter admin password" required />
+          <input type="password" id="admin-login-pass" class="input-field" autocomplete="current-password" placeholder="Enter admin password" required />
         </div>
         <p id="admin-login-error" class="form-error" hidden></p>
         <button type="submit" class="btn btn-admin full-width btn-lg">Sign In to Admin Panel</button>
@@ -888,7 +937,7 @@
         </div>
         <div class="form-group">
           <label for="join-password">Create Password</label>
-          <input type="password" id="join-password" class="input-field" placeholder="Choose a password" minlength="4" required />
+          <input type="password" id="join-password" class="input-field" autocomplete="new-password" placeholder="Minimum 6 characters" minlength="6" required />
         </div>
         <div class="form-group">
           <label for="join-sponsor">Sponsor Referral Code (Optional)</label>
