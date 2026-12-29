@@ -142,30 +142,17 @@ if (mobileMenuBtn && mobileNav) {
 async function loadGlobalSettings() {
   if (!sb) return;
   const { data, error } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
-  if (!error && data) {
+  if (error) {
+    console.warn("Could not load settings:", error.message);
+    return;
+  }
+  if (data) {
     state.limit = Number(data.limit_amount) || 10000;
     state.mode = data.calc_mode || "total";
     state.defaultRate = Number(data.default_rate) || 0;
     state.refBonus = Number(data.ref_bonus) || 500;
     state.l2Bonus = Number(data.l2_bonus) || 200;
   }
-  const heroLimit = document.getElementById("hero-limit-display");
-  const heroRate = document.getElementById("hero-rate-display");
-  const heroRef = document.getElementById("hero-ref-display");
-  if (heroLimit) heroLimit.textContent = formatINR(state.limit);
-  if (heroRate) heroRate.textContent = `${state.defaultRate}%`;
-  if (heroRef) heroRef.textContent = formatINR(state.refBonus);
-
-  const cardLimit = document.getElementById("rule-card-limit");
-  const cardMode = document.getElementById("rule-card-mode");
-  const cardRate = document.getElementById("rule-card-rate");
-  const cardRef = document.getElementById("rule-card-ref");
-  const cardL2 = document.getElementById("rule-card-l2");
-  if (cardLimit) cardLimit.textContent = formatINR(state.limit);
-  if (cardMode) cardMode.textContent = state.mode === "excess" ? "Excess Above Limit" : "Full Volume";
-  if (cardRate) cardRate.textContent = `${state.defaultRate}%`;
-  if (cardRef) cardRef.textContent = `${formatINR(state.refBonus)} / person`;
-  if (cardL2) cardL2.textContent = `${formatINR(state.l2Bonus)} / person`;
 }
 
 async function refreshSessionAndData() {
@@ -238,7 +225,6 @@ const calcReferrals = document.getElementById("calc-referrals");
 const calcReferralsVal = document.getElementById("calc-referrals-val");
 const calcL2Count = document.getElementById("calc-l2-count");
 const calcL2Override = document.getElementById("calc-l2-override");
-const autoTierToggle = document.getElementById("auto-tier-toggle");
 
 function updateCalculator() {
   if (!calcVolume) return;
@@ -961,15 +947,19 @@ document.getElementById("admin-sale-form").addEventListener("submit", async (e) 
     return;
   }
 
-  await sb.from("sales_log").insert({
+  const { error: logErr } = await sb.from("sales_log").insert({
     member_id: member.id,
     member_name: member.name,
     note,
     amount,
     added_by: state.user.id,
   });
+  if (logErr) {
+    showToast("Volume updated, but audit log failed: " + logErr.message);
+    return;
+  }
 
-  await sb.from("ledger").insert({
+  const { error: ledgerErr } = await sb.from("ledger").insert({
     member_id: member.id,
     activity: `${note} (Admin Verified)`,
     category: "Sales Comm.",
@@ -977,6 +967,10 @@ document.getElementById("admin-sale-form").addEventListener("submit", async (e) 
     amount: comm,
     cls: "cat-sale",
   });
+  if (ledgerErr) {
+    showToast("Sale logged, but ledger entry failed: " + ledgerErr.message);
+    return;
+  }
 
   e.target.reset();
   await refreshSessionAndData();
