@@ -67,6 +67,8 @@ const state = {
   salesLog: [],
   ledger: [],
   isRefreshing: false,
+  refreshQueued: false,
+  skipAuthEvent: false,
 };
 
 function isAdminSession() {
@@ -171,7 +173,10 @@ async function refreshSessionAndData() {
     showToast("Database client unavailable. Please refresh the page.");
     return;
   }
-  if (state.isRefreshing) return;
+  if (state.isRefreshing) {
+    state.refreshQueued = true;
+    return;
+  }
   state.isRefreshing = true;
 
   try {
@@ -241,12 +246,38 @@ async function refreshSessionAndData() {
         }));
         state.ledger = Array.isArray(ledgerRows) ? ledgerRows : [];
 
-        // Match own member row securely
-        const { data: ownRow } = await sb
+        // Match own member row securely; auto-create if user was created before trigger existed
+        let { data: ownRow } = await sb
           .from("members")
           .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, bonus_earned, payout_status, created_at")
           .eq("user_id", state.user.id)
           .maybeSingle();
+
+        if (!ownRow && state.user.email) {
+          const meta = state.user.user_metadata || {};
+          const fallbackName = (meta.name || state.user.email.split("@")[0] || "Member").trim();
+          const newId = generateMemberId(fallbackName);
+          const { data: createdRow, error: createErr } = await sb
+            .from("members")
+            .insert({
+              id: newId,
+              user_id: state.user.id,
+              name: fallbackName,
+              email: state.user.email.toLowerCase(),
+              phone: meta.phone || "",
+              city: meta.city || "",
+              sponsor_id: null,
+              volume: 0,
+              assigned_rate: 0,
+              bonus_earned: 0,
+              payout_status: "Pending",
+            })
+            .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, bonus_earned, payout_status, created_at")
+            .maybeSingle();
+          if (!createErr && createdRow) {
+            ownRow = createdRow;
+          }
+        }
 
         if (ownRow) {
           state.currentMember = {
@@ -255,6 +286,9 @@ async function refreshSessionAndData() {
             assigned_rate: Number(ownRow.assigned_rate) || 0,
             bonus_earned: Number(ownRow.bonus_earned) || 0,
           };
+          if (!state.members.some((m) => m.id === state.currentMember.id)) {
+            state.members.unshift(state.currentMember);
+          }
         }
       }
     }
@@ -263,6 +297,11 @@ async function refreshSessionAndData() {
     showToast("Connection issue loading data. Please try refreshing.");
   } finally {
     state.isRefreshing = false;
+    if (state.refreshQueued) {
+      state.refreshQueued = false;
+      refreshSessionAndData();
+      return;
+    }
   }
 
   applyAuthUI();
@@ -516,16 +555,18 @@ function renderDashboard() {
   tbody.innerHTML = memberLedger.length
     ? memberLedger
         .slice(0, 30)
-        .map(
-          (row) => `
+        .map((row) => {
+          const amt = Number(row.amount) || 0;
+          const amtLabel = amt < 0 ? `-${formatINR(Math.abs(amt))}` : `+${formatINR(amt)}`;
+          return `
           <tr>
             <td>${escapeHTML(formatShortDate(row.created_at))}</td>
             <td>${escapeHTML(row.activity)}</td>
             <td><span class="cat-badge ${escapeHTML(row.cls)}">${escapeHTML(row.category)}</span></td>
             <td>${escapeHTML(row.base_label)}</td>
-            <td class="text-right"><strong>+${formatINR(row.amount)}</strong></td>
-          </tr>`
-        )
+            <td class="text-right"><strong>${amtLabel}</strong></td>
+          </tr>`;
+        })
         .join("")
     : `<tr><td colspan="5" class="muted" style="text-align:center;">No verified sales recorded yet. Only MothersTextiles Admin can add sales data.</td></tr>`;
 
@@ -759,19 +800,24 @@ adminLoginForm.addEventListener("submit", (e) => {
     const email = document.getElementById("admin-login-email").value.trim().toLowerCase();
     const password = document.getElementById("admin-login-pass").value;
 
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      adminLoginError.textContent = error.message || "Invalid administrator credentials.";
-      adminLoginError.hidden = false;
-      return;
-    }
+    state.skipAuthEvent = true;
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        adminLoginError.textContent = error.message || "Invalid administrator credentials.";
+        adminLoginError.hidden = false;
+        return;
+      }
 
-    const { data: isAdmin, error: rpcErr } = await sb.rpc("check_is_admin");
-    if (rpcErr || !isAdmin) {
-      await sb.auth.signOut();
-      adminLoginError.textContent = "This account does not have Administrator privileges.";
-      adminLoginError.hidden = false;
-      return;
+      const { data: isAdmin, error: rpcErr } = await sb.rpc("check_is_admin");
+      if (rpcErr || !isAdmin) {
+        await sb.auth.signOut();
+        adminLoginError.textContent = "This account does not have Administrator privileges.";
+        adminLoginError.hidden = false;
+        return;
+      }
+    } finally {
+      state.skipAuthEvent = false;
     }
 
     e.target.reset();
@@ -968,7 +1014,7 @@ function renderAdminPanel() {
   fillMemberSelect(document.getElementById("admin-new-sponsor"), "None (Top-Level Root)", true);
   fillMemberSelect(document.getElementById("map-child-select"), "Select member", false);
   fillMemberSelect(document.getElementById("map-sponsor-select"), "None (Make Top-Level Root)", true);
-  fillMemberSelect(document.getElementById("map-root-select"), "Auto (Top-Level Root)", true);
+  fillMemberSelect(document.getElementById("map-root-select"), "All Top-Level Roots", true);
 
   renderAdminMembersTable();
 
@@ -979,11 +1025,15 @@ function renderAdminPanel() {
 
   if (state.members.length === 0) {
     adminOrgTree.innerHTML = `<p class="muted" style="text-align:center;">No members in the connection map yet.</p>`;
-  } else {
-    const selectedRoot = state.selectedTreeRootId
-      ? state.members.find((m) => m.id === state.selectedTreeRootId)
-      : state.members.find((m) => !m.sponsor_id) || state.members[0];
+  } else if (state.selectedTreeRootId) {
+    const selectedRoot = state.members.find((m) => m.id === state.selectedTreeRootId) || state.members[0];
     adminOrgTree.innerHTML = buildHierarchyTreeHTML(selectedRoot);
+  } else {
+    const roots = state.members.filter((m) => !m.sponsor_id);
+    const displayRoots = roots.length ? roots : [state.members[0]];
+    adminOrgTree.innerHTML = displayRoots
+      .map((root) => `<div style="margin-bottom:1.5rem;">${buildHierarchyTreeHTML(root)}</div>`)
+      .join("");
   }
 
   // Verified Sales Audit Log
@@ -1329,6 +1379,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 if (sb) {
   sb.auth.onAuthStateChange((event) => {
+    if (state.skipAuthEvent) return;
     if (event === "SIGNED_IN" || event === "USER_UPDATED") {
       if (window.location.hash.includes("access_token") || window.location.hash.includes("type=signup")) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
