@@ -446,6 +446,10 @@
 
           <!-- Tab 1: Overview -->
           <div id="tab-overview" class="tab-panel active">
+            <div id="member-announcement" class="announcement-banner" hidden></div>
+            <div id="member-suspended-banner" class="suspended-banner" hidden>
+              <strong>Account Suspended:</strong> Your Cotton Club account is currently suspended by Admin. New sales and bonuses are paused.
+            </div>
             <div class="kpi-grid">
               <div class="kpi-card">
                 <span class="kpi-label">Personal Cotton Volume</span>
@@ -565,6 +569,7 @@
                 <button class="admin-tab-btn tab-btn" data-admin-tab="members" type="button" role="tab" aria-selected="false">Members &amp; %</button>
                 <button class="admin-tab-btn tab-btn" data-admin-tab="map" type="button" role="tab" aria-selected="false">Connection Map</button>
                 <button class="admin-tab-btn tab-btn" data-admin-tab="audit" type="button" role="tab" aria-selected="false">Audit Log</button>
+                <button class="admin-tab-btn tab-btn" data-admin-tab="admins" type="button" role="tab" aria-selected="false">Admins</button>
               </div>
               <button id="admin-logout-btn" class="btn btn-admin btn-sm" type="button">Logout Admin</button>
             </div>
@@ -672,6 +677,10 @@
                   <label for="admin-l2-input">Team Bonus Reference (₹)</label>
                   <input type="number" id="admin-l2-input" class="input-field" min="0" step="50" required />
                 </div>
+                <div class="form-group admin-announcement-wrap">
+                  <label for="admin-announcement-input">Club Announcement Banner (Shown to Members — leave blank to hide)</label>
+                  <input type="text" id="admin-announcement-input" class="input-field" placeholder="e.g., Monthly cotton payout review closes on the 30th." />
+                </div>
                 <div class="form-group admin-save-wrap">
                   <button type="submit" class="btn btn-primary full-width">Save Global Rules</button>
                 </div>
@@ -723,6 +732,8 @@
                 </div>
                 <div class="directory-controls">
                   <input type="search" id="admin-member-search" class="input-field input-search" placeholder="Search name, ID, email or city..." aria-label="Search members" />
+                  <button id="bulk-sync-rate-btn" class="btn btn-outline btn-sm" type="button">Sync Default %</button>
+                  <button id="bulk-approve-btn" class="btn btn-primary btn-sm" type="button">Approve All Pending</button>
                   <button id="export-csv-btn" class="btn btn-outline btn-sm" type="button">Export Payout CSV</button>
                 </div>
               </div>
@@ -786,8 +797,16 @@
           <!-- Admin Tab 4: Verified Sales Audit Log -->
           <div id="admin-tab-audit" class="admin-tab-panel" hidden>
             <div class="ledger-wrap">
-              <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
-              <p class="muted" style="margin-bottom:0.8rem;">Every verified order logged here. Use <strong>Void</strong> only to reverse an accidental entry.</p>
+              <div class="directory-toolbar">
+                <div>
+                  <h4>Verified Sales Audit Log (Recorded by Admin)</h4>
+                  <p class="muted" style="margin-bottom:0;">Every verified order logged here. Use <strong>Void</strong> only to reverse an accidental entry.</p>
+                </div>
+                <div class="directory-controls">
+                  <input type="search" id="admin-audit-search" class="input-field input-search" placeholder="Search member or order note..." aria-label="Search audit log" />
+                  <button id="export-audit-csv-btn" class="btn btn-outline btn-sm" type="button">Export Audit CSV</button>
+                </div>
+              </div>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead>
@@ -801,6 +820,39 @@
                     </tr>
                   </thead>
                   <tbody id="admin-sales-log-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 5: Admin Access Management -->
+          <div id="admin-tab-admins" class="admin-tab-panel" hidden>
+            <div class="admin-settings-box">
+              <h4>Authorize New Administrator (Admin Only)</h4>
+              <p class="muted" style="margin-bottom:0.9rem;">Add a trusted email address to grant Admin Control Panel access (they will sign in via Supabase Auth with their own password).</p>
+              <form id="admin-add-admin-form" class="admin-sale-grid">
+                <div class="form-group" style="grid-column: span 3;">
+                  <label for="new-admin-email">Administrator Email</label>
+                  <input type="email" id="new-admin-email" class="input-field" placeholder="partner@motherstextiles.com" required />
+                </div>
+                <div class="form-group admin-save-wrap">
+                  <button type="submit" class="btn btn-admin full-width">+ Grant Admin Access</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="ledger-wrap">
+              <h4>Authorized Administrators</h4>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Admin Email</th>
+                      <th>Added On</th>
+                      <th class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-directory-tbody"></tbody>
                 </table>
               </div>
             </div>
@@ -944,6 +996,52 @@
           <input type="text" id="join-sponsor" class="input-field" placeholder="Optional sponsor referral ID" />
         </div>
         <button type="submit" class="btn btn-primary full-width btn-lg">Activate My Cotton Club ID</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Member Modal (Admin Only) -->
+  <div id="edit-member-modal" class="modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="edit-member-title">
+    <div class="modal-card">
+      <button id="close-edit-member-modal" class="modal-close" type="button" aria-label="Close edit member modal">&times;</button>
+      <span class="eyebrow">Administrator Action</span>
+      <h2 id="edit-member-title">Edit Member &amp; Custom Limit</h2>
+      <p class="muted" id="edit-member-subtitle">Customize member details, commission %, individual limit, and account status.</p>
+
+      <form id="edit-member-form" class="modal-form">
+        <input type="hidden" id="edit-member-id" />
+        <div class="form-group">
+          <label for="edit-member-name">Full Name</label>
+          <input type="text" id="edit-member-name" class="input-field" required />
+        </div>
+        <div class="control-row-2">
+          <div class="form-group">
+            <label for="edit-member-city">City</label>
+            <input type="text" id="edit-member-city" class="input-field" />
+          </div>
+          <div class="form-group">
+            <label for="edit-member-phone">Phone</label>
+            <input type="tel" id="edit-member-phone" class="input-field" />
+          </div>
+        </div>
+        <div class="control-row-2">
+          <div class="form-group">
+            <label for="edit-member-rate">Assigned Commission %</label>
+            <input type="number" id="edit-member-rate" class="input-field" min="0" max="50" step="0.5" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-member-limit">Custom Limit (₹, blank = global)</label>
+            <input type="number" id="edit-member-limit" class="input-field" min="0" step="100" placeholder="Global limit" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-member-status">Account Status</label>
+          <select id="edit-member-status" class="input-field">
+            <option value="Active">Active (Eligible for Sales &amp; Bonuses)</option>
+            <option value="Suspended">Suspended (Paused by Admin)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary full-width btn-lg">Save Member Changes</button>
       </form>
     </div>
   </div>

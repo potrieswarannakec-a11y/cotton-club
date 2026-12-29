@@ -60,12 +60,15 @@ const state = {
   defaultRate: 0,
   refBonus: 500,
   l2Bonus: 200,
+  announcement: "",
   selectedTreeRootId: "",
   memberSearch: "",
+  auditSearch: "",
   memberPage: 1,
   members: [],
   salesLog: [],
   ledger: [],
+  admins: [],
   isRefreshing: false,
   refreshQueued: false,
   skipAuthEvent: false,
@@ -165,6 +168,7 @@ async function loadGlobalSettings() {
     state.defaultRate = Number(data.default_rate) || 0;
     state.refBonus = Number(data.ref_bonus) || 500;
     state.l2Bonus = Number(data.l2_bonus) || 200;
+    state.announcement = data.announcement || "";
   }
 }
 
@@ -191,6 +195,7 @@ async function refreshSessionAndData() {
     state.members = [];
     state.salesLog = [];
     state.ledger = [];
+    state.admins = [];
 
     if (state.user) {
       const { data: adminFlag, error: adminErr } = await sb.rpc("check_is_admin");
@@ -198,23 +203,31 @@ async function refreshSessionAndData() {
       state.isAdmin = Boolean(adminFlag);
 
       if (state.isAdmin) {
-        const [{ data: memberRows, error: mErr }, { data: salesRows, error: sErr }, { data: ledgerRows }] =
-          await Promise.all([
-            sb
-              .from("members")
-              .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, bonus_earned, payout_status, created_at")
-              .order("created_at", { ascending: false }),
-            sb
-              .from("sales_log")
-              .select("*")
-              .order("created_at", { ascending: false })
-              .limit(100),
-            sb
-              .from("ledger")
-              .select("*")
-              .order("created_at", { ascending: false })
-              .limit(50),
-          ]);
+        const [
+          { data: memberRows, error: mErr },
+          { data: salesRows, error: sErr },
+          { data: ledgerRows },
+          { data: adminRows },
+        ] = await Promise.all([
+          sb
+            .from("members")
+            .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, custom_limit, bonus_earned, payout_status, status, created_at")
+            .order("created_at", { ascending: false }),
+          sb
+            .from("sales_log")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(150),
+          sb
+            .from("ledger")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          sb
+            .from("admin_directory")
+            .select("*")
+            .order("created_at", { ascending: true }),
+        ]);
 
         if (mErr) showToast("Could not load members: " + mErr.message);
         if (sErr) console.warn("Sales log warning:", sErr.message);
@@ -223,10 +236,12 @@ async function refreshSessionAndData() {
           ...m,
           volume: Number(m.volume) || 0,
           assigned_rate: Number(m.assigned_rate) || 0,
+          custom_limit: m.custom_limit !== null && m.custom_limit !== undefined ? Number(m.custom_limit) : null,
           bonus_earned: Number(m.bonus_earned) || 0,
         }));
         state.salesLog = Array.isArray(salesRows) ? salesRows : [];
         state.ledger = Array.isArray(ledgerRows) ? ledgerRows : [];
+        state.admins = Array.isArray(adminRows) ? adminRows : [];
         state.currentMember = state.members.find((m) => m.user_id === state.user.id) || null;
       } else {
         // Member view: safely load downline tree (no downline emails/phones exposed) + own ledger
@@ -242,6 +257,7 @@ async function refreshSessionAndData() {
           ...m,
           volume: Number(m.volume) || 0,
           assigned_rate: Number(m.assigned_rate) || 0,
+          custom_limit: m.custom_limit !== null && m.custom_limit !== undefined ? Number(m.custom_limit) : null,
           bonus_earned: Number(m.bonus_earned) || 0,
         }));
         state.ledger = Array.isArray(ledgerRows) ? ledgerRows : [];
@@ -249,7 +265,7 @@ async function refreshSessionAndData() {
         // Match own member row securely; auto-create if user was created before trigger existed
         let { data: ownRow } = await sb
           .from("members")
-          .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, bonus_earned, payout_status, created_at")
+          .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, custom_limit, bonus_earned, payout_status, status, created_at")
           .eq("user_id", state.user.id)
           .maybeSingle();
 
@@ -272,7 +288,7 @@ async function refreshSessionAndData() {
               bonus_earned: 0,
               payout_status: "Pending",
             })
-            .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, bonus_earned, payout_status, created_at")
+            .select("id, user_id, name, email, phone, city, sponsor_id, volume, assigned_rate, custom_limit, bonus_earned, payout_status, status, created_at")
             .maybeSingle();
           if (!createErr && createdRow) {
             ownRow = createdRow;
@@ -284,6 +300,7 @@ async function refreshSessionAndData() {
             ...ownRow,
             volume: Number(ownRow.volume) || 0,
             assigned_rate: Number(ownRow.assigned_rate) || 0,
+            custom_limit: ownRow.custom_limit !== null && ownRow.custom_limit !== undefined ? Number(ownRow.custom_limit) : null,
             bonus_earned: Number(ownRow.bonus_earned) || 0,
           };
           if (!state.members.some((m) => m.id === state.currentMember.id)) {
@@ -330,7 +347,7 @@ function updateCalculator() {
   const referrals = Number(calcReferrals.value) || 0;
   const l2Count = Number(calcL2Count.value) || 0;
 
-  const limit = Math.max(0, Number(state.limit) || 0);
+  const limit = getEffectiveLimit(state.currentMember);
   const mode = state.mode || "total";
   const rate = state.currentMember ? Number(state.currentMember.assigned_rate) || 0 : Number(state.defaultRate) || 0;
   const refBonus = Number(state.refBonus) || 0;
@@ -469,14 +486,22 @@ function buildHierarchyTreeHTML(rootMember) {
   return `<div class="tree-chart">${renderRecursiveBranch(rootMember, 0, new Set())}</div>`;
 }
 
+function getEffectiveLimit(member) {
+  if (member && member.custom_limit !== null && member.custom_limit !== undefined) {
+    return Math.max(0, Number(member.custom_limit) || 0);
+  }
+  return Math.max(0, Number(state.limit) || 0);
+}
+
 function calcSalesCommission(member) {
   if (!member) return 0;
   const vol = Number(member.volume) || 0;
   const rate = Number(member.assigned_rate) || 0;
-  const crossed = vol >= state.limit;
+  const effectiveLimit = getEffectiveLimit(member);
+  const crossed = vol >= effectiveLimit;
   const eligible = crossed
     ? state.mode === "excess"
-      ? Math.max(0, vol - state.limit)
+      ? Math.max(0, vol - effectiveLimit)
       : vol
     : 0;
   return (eligible * rate) / 100;
@@ -492,6 +517,21 @@ function calcMemberCommission(member) {
    ========================================= */
 function renderDashboard() {
   const activeMember = state.currentMember;
+  const annBox = document.getElementById("member-announcement");
+  const suspBox = document.getElementById("member-suspended-banner");
+
+  if (annBox) {
+    if (state.announcement && state.announcement.trim()) {
+      annBox.innerHTML = `<strong>Club Announcement:</strong> ${escapeHTML(state.announcement)}`;
+      annBox.hidden = false;
+    } else {
+      annBox.hidden = true;
+    }
+  }
+
+  if (suspBox) {
+    suspBox.hidden = !(activeMember && activeMember.status === "Suspended");
+  }
 
   if (!activeMember) {
     document.getElementById("dash-avatar").textContent = "MT";
@@ -515,7 +555,8 @@ function renderDashboard() {
     return;
   }
 
-  const limitCrossed = activeMember.volume >= state.limit;
+  const effectiveLimit = getEffectiveLimit(activeMember);
+  const limitCrossed = activeMember.volume >= effectiveLimit;
   const activeRate = Number(activeMember.assigned_rate) || 0;
   const l1Members = getDirectChildren(activeMember.id);
   const l2Members = getL2Children(activeMember.id);
@@ -532,12 +573,17 @@ function renderDashboard() {
   document.getElementById("dash-avatar").textContent = initials || "MT";
   document.getElementById("dash-member-name").textContent = activeMember.name;
   document.getElementById("dash-member-id").textContent = activeMember.id;
-  document.getElementById("dash-tier-badge").textContent = limitCrossed ? "Active • Limit Crossed" : "Member • Below Limit";
+  document.getElementById("dash-tier-badge").textContent =
+    activeMember.status === "Suspended"
+      ? "Suspended"
+      : limitCrossed
+        ? "Active • Limit Crossed"
+        : "Member • Below Limit";
 
   document.getElementById("kpi-volume").textContent = formatINR(activeMember.volume);
   document.getElementById("kpi-limit-note").textContent = limitCrossed
-    ? `Crossed ${formatINR(state.limit)} limit`
-    : `${formatINR(state.limit - activeMember.volume)} to unlock limit`;
+    ? `Crossed ${formatINR(effectiveLimit)} limit`
+    : `${formatINR(effectiveLimit - activeMember.volume)} to unlock (${formatINR(effectiveLimit)})`;
   document.getElementById("kpi-referrals").textContent = l1Members.length;
   document.getElementById("kpi-ref-foot").textContent = `${l2Members.length} Level 2 team members`;
   document.getElementById("kpi-rate").textContent = `${activeRate}%`;
@@ -836,6 +882,7 @@ async function logout() {
   state.members = [];
   state.salesLog = [];
   state.ledger = [];
+  state.admins = [];
   applyAuthUI();
   renderDashboard();
   showToast("You have been logged out.");
@@ -948,17 +995,25 @@ function renderAdminMembersTable() {
   tbody.innerHTML = pageRows.length
     ? pageRows
         .map((m) => {
-          const crossed = m.volume >= state.limit;
+          const effLimit = getEffectiveLimit(m);
+          const crossed = m.volume >= effLimit;
           const payable = calcMemberCommission(m);
           const isPaid = m.payout_status === "Paid";
+          const isSusp = m.status === "Suspended";
           const l1Count = getDirectChildren(m.id).length;
           const l2Count = getL2Children(m.id).length;
           return `
             <tr>
-              <td><code>${escapeHTML(m.id)}</code></td>
+              <td>
+                <code>${escapeHTML(m.id)}</code><br />
+                <span class="status-pill-sm ${isSusp ? "suspended" : "ok"}">${escapeHTML(m.status || "Active")}</span>
+              </td>
               <td><strong>${escapeHTML(m.name)}</strong><br /><small class="muted">${escapeHTML(m.city || "—")}</small></td>
               <td><strong>${formatINR(m.volume)}</strong></td>
-              <td><span class="status-pill-sm ${crossed ? "ok" : "pending"}">${crossed ? "Limit Crossed" : "Below Limit"}</span></td>
+              <td>
+                <span class="status-pill-sm ${crossed ? "ok" : "pending"}">${crossed ? "Limit Crossed" : "Below Limit"}</span><br />
+                <small class="muted">${m.custom_limit !== null ? "Custom: " + formatINR(effLimit) : "Global: " + formatINR(effLimit)}</small>
+              </td>
               <td>
                 <div class="admin-pct-wrap">
                   <input type="number" class="admin-pct-input" data-rate-input="${escapeHTML(m.id)}" value="${Number(m.assigned_rate)}" min="0" max="50" step="0.5" aria-label="Commission percent for ${escapeHTML(m.name)}" />
@@ -970,7 +1025,9 @@ function renderAdminMembersTable() {
               <td><span class="status-pill-sm ${isPaid ? "paid" : "pending"}">${escapeHTML(m.payout_status)}</span></td>
               <td class="text-right">
                 <div class="table-actions">
+                  <button class="btn btn-outline btn-xs" data-admin-action="edit-member" data-id="${escapeHTML(m.id)}" type="button">Edit</button>
                   <button class="btn btn-primary btn-xs" data-admin-action="toggle-pay" data-id="${escapeHTML(m.id)}" type="button">${isPaid ? "Reopen" : "Approve"}</button>
+                  <button class="btn btn-outline btn-xs" data-admin-action="toggle-status" data-id="${escapeHTML(m.id)}" type="button">${isSusp ? "Activate" : "Suspend"}</button>
                   <button class="btn btn-danger-outline btn-xs" data-admin-action="remove" data-id="${escapeHTML(m.id)}" type="button">Remove</button>
                 </div>
               </td>
@@ -991,7 +1048,7 @@ function renderAdminPanel() {
   if (!isAdminSession()) return;
 
   const totalMembers = state.members.length;
-  const crossedCount = state.members.filter((m) => m.volume >= state.limit).length;
+  const crossedCount = state.members.filter((m) => m.volume >= getEffectiveLimit(m)).length;
   const totalVolume = state.members.reduce((sum, m) => sum + (Number(m.volume) || 0), 0);
   const totalPayable = state.members.reduce((sum, m) => sum + calcMemberCommission(m), 0);
 
@@ -1008,6 +1065,8 @@ function renderAdminPanel() {
   document.getElementById("admin-rate-input").value = state.defaultRate;
   document.getElementById("admin-ref-input").value = state.refBonus;
   document.getElementById("admin-l2-input").value = state.l2Bonus;
+  const annInput = document.getElementById("admin-announcement-input");
+  if (annInput) annInput.value = state.announcement || "";
 
   fillMemberSelect(document.getElementById("admin-sale-member"), "Select member", false);
   fillMemberSelect(document.getElementById("admin-bonus-member"), "Select member", false);
@@ -1036,10 +1095,20 @@ function renderAdminPanel() {
       .join("");
   }
 
-  // Verified Sales Audit Log
+  // Verified Sales Audit Log (with search filter)
   const salesLogBody = document.getElementById("admin-sales-log-tbody");
-  salesLogBody.innerHTML = state.salesLog.length
-    ? state.salesLog
+  const aq = state.auditSearch.trim().toLowerCase();
+  const filteredSales = aq
+    ? state.salesLog.filter(
+        (s) =>
+          s.member_name.toLowerCase().includes(aq) ||
+          s.member_id.toLowerCase().includes(aq) ||
+          s.note.toLowerCase().includes(aq)
+      )
+    : state.salesLog;
+
+  salesLogBody.innerHTML = filteredSales.length
+    ? filteredSales
         .map(
           (entry) => `
           <tr>
@@ -1054,7 +1123,30 @@ function renderAdminPanel() {
           </tr>`
         )
         .join("")
-    : `<tr><td colspan="6" class="muted" style="text-align:center;">No verified sales recorded yet.</td></tr>`;
+    : `<tr><td colspan="6" class="muted" style="text-align:center;">No verified sales matching filter.</td></tr>`;
+
+  // Authorized Admins Table
+  const adminDirBody = document.getElementById("admin-directory-tbody");
+  if (adminDirBody) {
+    const myEmail = (state.user?.email || "").toLowerCase();
+    adminDirBody.innerHTML = state.admins.length
+      ? state.admins
+          .map((adm) => {
+            const isSelf = adm.email.toLowerCase() === myEmail;
+            return `
+              <tr>
+                <td><strong>${escapeHTML(adm.email)}</strong> ${isSelf ? '<span class="status-pill-sm ok">You</span>' : ""}</td>
+                <td>${escapeHTML(formatShortDate(adm.created_at))}</td>
+                <td class="text-right">
+                  ${isSelf
+                    ? `<span class="muted">Protected</span>`
+                    : `<button class="btn btn-danger-outline btn-xs" data-remove-admin="${escapeHTML(adm.email)}" type="button">Revoke</button>`}
+                </td>
+              </tr>`;
+          })
+          .join("")
+      : `<tr><td colspan="3" class="muted" style="text-align:center;">No admins listed.</td></tr>`;
+  }
 }
 
 // Search & Pagination listeners
@@ -1082,6 +1174,67 @@ document.getElementById("admin-next-page").addEventListener("click", () => {
   }
 });
 
+const auditSearchInput = document.getElementById("admin-audit-search");
+if (auditSearchInput) {
+  auditSearchInput.addEventListener("input", (e) => {
+    state.auditSearch = e.target.value;
+    renderAdminPanel();
+  });
+}
+
+// Bulk Actions & Audit CSV Export (Admin Only)
+document.getElementById("bulk-approve-btn").addEventListener("click", (e) => {
+  if (!isAdminSession()) return;
+  withBusyButton(e.currentTarget, async () => {
+    const { data: count, error } = await sb.rpc("admin_bulk_approve_payouts");
+    if (error) {
+      showToast("Bulk approve failed: " + error.message);
+      return;
+    }
+    await refreshSessionAndData();
+    showToast(`Approved payouts for ${count || 0} pending active member(s).`);
+  });
+});
+
+document.getElementById("bulk-sync-rate-btn").addEventListener("click", (e) => {
+  if (!isAdminSession()) return;
+  withBusyButton(e.currentTarget, async () => {
+    const { data: count, error } = await sb.rpc("admin_sync_default_rate");
+    if (error) {
+      showToast("Sync failed: " + error.message);
+      return;
+    }
+    await refreshSessionAndData();
+    showToast(`Applied default ${state.defaultRate}% to ${count || 0} active member(s) at 0%.`);
+  });
+});
+
+document.getElementById("export-audit-csv-btn").addEventListener("click", () => {
+  if (!isAdminSession() || state.salesLog.length === 0) {
+    showToast("No verified sales to export yet.");
+    return;
+  }
+  const csvSafe = (val) => {
+    const str = String(val ?? "");
+    const neutralized = /^[=+\-@]/.test(str) ? `'${str}` : str;
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  };
+  const headers = ["Date", "Member ID", "Member Name", "Product / Order Note", "Sale Amount (INR)"];
+  const rows = state.salesLog.map((s) =>
+    [new Date(s.created_at).toISOString(), s.member_id, s.member_name, s.note, s.amount].map(csvSafe).join(",")
+  );
+  const blob = new Blob([headers.join(",") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `cotton-club-sales-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("Exported Verified Sales Audit CSV!");
+});
+
 // CSV Payout Export (Admin Only)
 document.getElementById("export-csv-btn").addEventListener("click", () => {
   if (!isAdminSession()) return;
@@ -1098,12 +1251,14 @@ document.getElementById("export-csv-btn").addEventListener("click", () => {
 
   const headers = [
     "Member ID",
+    "Status",
     "Name",
     "Email",
     "Phone",
     "City",
     "Sponsor ID",
     "Cotton Volume (INR)",
+    "Effective Limit (INR)",
     "Limit Crossed",
     "Assigned %",
     "Sales Commission (INR)",
@@ -1113,17 +1268,20 @@ document.getElementById("export-csv-btn").addEventListener("click", () => {
   ];
 
   const rows = state.members.map((m) => {
+    const effLimit = getEffectiveLimit(m);
     const salesComm = calcSalesCommission(m);
     const totalPay = calcMemberCommission(m);
     return [
       m.id,
+      m.status || "Active",
       m.name,
       m.email,
       m.phone,
       m.city,
       m.sponsor_id || "",
       m.volume,
-      m.volume >= state.limit ? "Yes" : "No",
+      effLimit,
+      m.volume >= effLimit ? "Yes" : "No",
       m.assigned_rate,
       salesComm.toFixed(2),
       Number(m.bonus_earned).toFixed(2),
@@ -1237,10 +1395,11 @@ document.getElementById("admin-rules-form").addEventListener("submit", (e) => {
     const default_rate = Math.max(0, Math.min(50, Number(document.getElementById("admin-rate-input").value) || 0));
     const ref_bonus = Math.max(0, Number(document.getElementById("admin-ref-input").value) || 0);
     const l2_bonus = Math.max(0, Number(document.getElementById("admin-l2-input").value) || 0);
+    const announcement = (document.getElementById("admin-announcement-input")?.value || "").trim();
 
     const { error } = await sb
       .from("settings")
-      .update({ limit_amount, calc_mode, default_rate, ref_bonus, l2_bonus, updated_at: new Date().toISOString() })
+      .update({ limit_amount, calc_mode, default_rate, ref_bonus, l2_bonus, announcement, updated_at: new Date().toISOString() })
       .eq("id", 1);
 
     if (error) {
@@ -1341,7 +1500,10 @@ document.getElementById("admin-members-tbody").addEventListener("click", (e) => 
   if (!member) return;
 
   withBusyButton(btn, async () => {
-    if (action === "set-rate") {
+    if (action === "edit-member") {
+      openEditMemberModal(member);
+      return;
+    } else if (action === "set-rate") {
       const input = document.querySelector(`[data-rate-input="${CSS.escape(member.id)}"]`);
       const newRate = Math.max(0, Math.min(50, Number(input?.value) || 0));
       const { error } = await sb.from("members").update({ assigned_rate: newRate }).eq("id", member.id);
@@ -1358,6 +1520,14 @@ document.getElementById("admin-members-tbody").addEventListener("click", (e) => 
         return;
       }
       showToast(`${member.name} payout marked as ${nextStatus}.`);
+    } else if (action === "toggle-status") {
+      const nextAccStatus = member.status === "Suspended" ? "Active" : "Suspended";
+      const { error } = await sb.from("members").update({ status: nextAccStatus }).eq("id", member.id);
+      if (error) {
+        showToast("Error updating account status: " + error.message);
+        return;
+      }
+      showToast(`${member.name} is now ${nextAccStatus}.`);
     } else if (action === "remove") {
       const { error } = await sb.rpc("admin_delete_member", { p_member_id: member.id });
       if (error) {
@@ -1369,6 +1539,107 @@ document.getElementById("admin-members-tbody").addEventListener("click", (e) => 
     }
 
     await refreshSessionAndData();
+  });
+});
+
+/* =========================================
+   Edit Member Modal & Admin Access Management
+   ========================================= */
+const editMemberModal = document.getElementById("edit-member-modal");
+
+function openEditMemberModal(member) {
+  if (!editMemberModal || !member) return;
+  document.getElementById("edit-member-id").value = member.id;
+  document.getElementById("edit-member-subtitle").textContent = `Member ID: ${member.id} (${member.email})`;
+  document.getElementById("edit-member-name").value = member.name || "";
+  document.getElementById("edit-member-city").value = member.city || "";
+  document.getElementById("edit-member-phone").value = member.phone || "";
+  document.getElementById("edit-member-rate").value = Number(member.assigned_rate) || 0;
+  document.getElementById("edit-member-limit").value = member.custom_limit !== null ? member.custom_limit : "";
+  document.getElementById("edit-member-status").value = member.status || "Active";
+  editMemberModal.hidden = false;
+  document.getElementById("edit-member-name").focus();
+}
+
+function closeEditMemberModal() {
+  if (editMemberModal) editMemberModal.hidden = true;
+}
+
+document.getElementById("close-edit-member-modal").addEventListener("click", closeEditMemberModal);
+editMemberModal.addEventListener("click", (e) => {
+  if (e.target === editMemberModal) closeEditMemberModal();
+});
+
+document.getElementById("edit-member-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isAdminSession()) return;
+
+  withBusyButton(e.target, async () => {
+    const id = document.getElementById("edit-member-id").value;
+    const name = document.getElementById("edit-member-name").value.trim();
+    const city = document.getElementById("edit-member-city").value.trim();
+    const phone = document.getElementById("edit-member-phone").value.trim();
+    const assigned_rate = Math.max(0, Math.min(50, Number(document.getElementById("edit-member-rate").value) || 0));
+    const limitRaw = document.getElementById("edit-member-limit").value.trim();
+    const custom_limit = limitRaw === "" ? null : Math.max(0, Number(limitRaw) || 0);
+    const status = document.getElementById("edit-member-status").value;
+
+    const { error } = await sb
+      .from("members")
+      .update({ name, city, phone, assigned_rate, custom_limit, status })
+      .eq("id", id);
+
+    if (error) {
+      showToast("Failed to update member: " + error.message);
+      return;
+    }
+
+    closeEditMemberModal();
+    await refreshSessionAndData();
+    showToast(`Updated profile & limits for ${name}.`);
+  });
+});
+
+document.getElementById("admin-add-admin-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isAdminSession()) return;
+
+  withBusyButton(e.target, async () => {
+    const email = document.getElementById("new-admin-email").value.trim().toLowerCase();
+    if (!email) return;
+
+    const { error } = await sb.from("admin_directory").insert({
+      email,
+      added_by: state.user.id,
+    });
+    if (error) {
+      showToast("Could not add admin: " + error.message);
+      return;
+    }
+    e.target.reset();
+    await refreshSessionAndData();
+    showToast(`Granted Admin access to ${email}.`);
+  });
+});
+
+document.getElementById("admin-directory-tbody").addEventListener("click", (e) => {
+  if (!isAdminSession()) return;
+  const btn = e.target.closest("[data-remove-admin]");
+  if (!btn) return;
+  const email = btn.dataset.removeAdmin;
+  if (email.toLowerCase() === (state.user?.email || "").toLowerCase()) {
+    showToast("You cannot revoke your own currently active Admin session.");
+    return;
+  }
+
+  withBusyButton(btn, async () => {
+    const { error } = await sb.from("admin_directory").delete().eq("email", email);
+    if (error) {
+      showToast("Could not revoke admin: " + error.message);
+      return;
+    }
+    await refreshSessionAndData();
+    showToast(`Revoked Admin access for ${email}.`);
   });
 });
 
